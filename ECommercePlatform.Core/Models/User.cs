@@ -15,7 +15,7 @@ public class User
     public string PasswordHash { get; }
     public PhoneNumber UserPhoneNumber { get; }
     public string? Country { get; }
-    public string? Address { get; } = null;
+    public string? Addres { get; } = null;
     public string? City { get; } = string.Empty;
     public string? Region { get; } = string.Empty ;
     public PostalCode? UserPostalCode { get; } = null ;
@@ -23,7 +23,7 @@ public class User
     private User
         (Guid id , string name , string surname, string email ,
         string passwordhash , PhoneNumber phoneNumber , string country ,
-        string? addres , string? city , string? region , PostalCode? postalCode)
+        string? addres, string? city, string? region, PostalCode? postalCode)
     {
         Id = id ;
         Name = name ;
@@ -32,7 +32,7 @@ public class User
         PasswordHash = passwordhash ;
         UserPhoneNumber = phoneNumber ;
         Country = country ;
-        Address = country ;
+        Addres = country ;
         City = city ;
         Region = region ;
         UserPostalCode = postalCode ;
