@@ -5,8 +5,8 @@ namespace ECommercePlatform.Core.ValueObjects;
 
 public class PostalCode : ValueObject
 {
-    public const int StandardPostalCodeLength = 7;
-    public const int SeparetorIndex = 3;
+    public const int StandardPostalCodeLength = 6;
+    public const int SeparetorIndex = 2;
     public string Code { get; }
 
     public static Result<PostalCode> Create(string rawCode)
@@ -26,6 +26,8 @@ public class PostalCode : ValueObject
         
         return Result.Success(validFormPostalCode);
     }
+
+    public override string ToString() => Code;
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
