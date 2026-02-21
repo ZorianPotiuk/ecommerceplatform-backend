@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Models;
 using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.ValueObjects;
@@ -7,36 +8,41 @@ public class PostalCode : ValueObject
 {
     public const int StandardPostalCodeLength = 6;
     public const int SeparetorIndex = 2;
-    public string Code { get; }
+    public string Value { get; }
 
-    public static Result<PostalCode> Create(string rawCode)
+    public static Result<PostalCode, IReadOnlyList<Error>> Create(string rawCode)
     {
+        var errors = new ErrorList();
+
         if (string.IsNullOrWhiteSpace(rawCode))
-            return Result.Failure<PostalCode>("postal code is required");
+            errors.Add(new Error(Code: "postal_code.empty", Message: "Postal code is required", Field: nameof(rawCode)));
 
         var normalizedCode = Normalize(rawCode);
 
         if (normalizedCode.Length != StandardPostalCodeLength)
-            return Result.Failure<PostalCode>("invalid length of postal code");
-        
+            errors.Add(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters", Field: nameof(rawCode)));
+
         if (!IsValidForm(normalizedCode))
-            return Result.Failure<PostalCode>("invalid postal code form");
+            errors.Add(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format", Field: nameof(rawCode)));
+
+        if (errors.Any)
+            return Result.Failure<PostalCode, IReadOnlyList<Error>>(errors.Items);
 
         var validFormPostalCode = new PostalCode(normalizedCode);
-        
-        return Result.Success(validFormPostalCode);
+
+        return Result.Success<PostalCode, IReadOnlyList<Error>>(validFormPostalCode);
     }
 
-    public override string ToString() => Code;
+    public override string ToString() => Value;
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
-        yield return Code;
+        yield return Value;
     }
 
     private PostalCode(string code)
     {
-        Code = code;
+        Value = code;
     }
 
     private static string Normalize(string rawCode)
@@ -53,9 +59,9 @@ public class PostalCode : ValueObject
         if (separator != '-')
             return false;
 
-        const string pattern = @"^[-0-9]+$";
+        const string pattern = @"^[0-9-]+$";
 
-        if (!Regex.IsMatch(pattern,code))
+        if (!Regex.IsMatch(code,pattern))
             return false;
 
         return true;

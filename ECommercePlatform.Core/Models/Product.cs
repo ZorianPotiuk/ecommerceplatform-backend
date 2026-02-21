@@ -6,7 +6,7 @@ namespace ECommercePlatform.Core.Models;
 
 public class Product
 {
-    public const int MaxNameLength = 20;
+    public const int MaxProducNameLength = 20;
     public const int MaxDescriptionLength = 1000;
     public Guid Id { get; }
     public string Name { get; }
@@ -16,30 +16,36 @@ public class Product
     public decimal Price { get; }
     public string? ImageUrl { get; }
 
-    public static Result<Product> Create(
-        Guid id, string name, string description, int stocks,
-        Category productCategory, decimal price, string? imageUrl)
+    public static Result<Product, IReadOnlyList<Error>> Create(
+      Guid id, string name, string description, int stocks,
+      Category productCategory, decimal price, string? imageUrl)
     {
-        var nameValidation = IsValidName(name);
+        var errors = new ErrorList();
 
-        if (!nameValidation.IsValid) return Result.Failure<Product>(nameValidation.Error);
+        ValidateName(name, errors);
 
-        var descriptionValidation = IsValidDescription(description);
+        ValidateDescription(description, errors);
 
-        if (!descriptionValidation.IsValid) return Result.Failure<Product>(descriptionValidation.Error);
+        if (stocks < 0)
+            errors.Add(new Error(Code: "product.stocks.negative", Message: "Stocks can't be less than 0", Field: nameof(stocks)));
 
-        if (stocks < 0) return Result.Failure<Product>("stocks can't be less than 0");
+        if (price <= 0)
+            errors.Add(new Error(Code: "product.price.non_positive", Message: "Price must be greater than 0", Field: nameof(price)));
 
-        if (price <= 0) return Result.Failure<Product>("price should be grater than 0");
+        if (!Enum.IsDefined(productCategory))
+            errors.Add(new Error(Code: "product.category.invalid_format", Message: "Invalid product category", Field: nameof(productCategory)));
+
+        if (errors.Any)
+            return Result.Failure<Product, IReadOnlyList<Error>>(errors.Items);
 
         var product = new Product(id, name, description, stocks, productCategory, price, imageUrl);
 
-        return Result.Success(product);
+        return Result.Success<Product, IReadOnlyList<Error>>(product);
     }
 
     private Product(
-        Guid id , string name , string description , int stocks , 
-        Category productCategory , decimal price , string? imageUrl)
+        Guid id, string name, string description, int stocks,
+        Category productCategory, decimal price, string? imageUrl)
     {
         Id = id;
         Name = name;
@@ -50,28 +56,27 @@ public class Product
         ImageUrl = imageUrl;
     }
 
-    private static (bool IsValid, string Error) IsValidName(string name)
+    private static void ValidateName(string name, ErrorList errors)
     {
         if (string.IsNullOrEmpty(name))
-            return (false, $"product name can't be empty");
+            errors.Add(new Error(Code: "product.name.empty", Message: "Product name can't be empty", Field: nameof(name)));
 
-        if (name.Length > MaxNameLength)
-            return (false, $"product name length can't exceed {MaxNameLength} characters");
+        if (name.Length > MaxProducNameLength)
+            errors.Add(new Error(Code: "product.name.too_long", Message: $"Product name length can't exceed {MaxProducNameLength} characters", Field: nameof(name)));
 
         const string pattern = @"^[a-zA-Z0-9._-]+$";
 
-        return Regex.IsMatch(name, pattern) ? (true, string.Empty) : (false, "product name can include only A-Z a-z letters,0-9 numbers and '.' '_' - symbols");
+        if (!Regex.IsMatch(name, pattern))
+            errors.Add(new Error(Code: "product.name.invalid_format", Message: "Product name can include only A-Z a-z letters, 0-9 numbers and '.' '_' '-' symbols", Field: nameof(name)));
     }
 
-    private static (bool IsValid, string Error) IsValidDescription(string? description)
+    private static void ValidateDescription(string description, ErrorList errors)
     {
         if (string.IsNullOrWhiteSpace(description))
-            return (false, "product description can't be empty");
+            errors.Add(new Error(Code: "product.description.empty", Message: "Product description can't be empty", Field: nameof(description)));
 
         if (description.Length > MaxDescriptionLength)
-            return (false, $"product description length can't exceed {MaxDescriptionLength} characters");
-
-        return (true, string.Empty);
+            errors.Add(new Error(Code: "product.description.too_long", Message: $"Product description length can't exceed {MaxDescriptionLength} characters", Field: nameof(description)));
     }
 
 }

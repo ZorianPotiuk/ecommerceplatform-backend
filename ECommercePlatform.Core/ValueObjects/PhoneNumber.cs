@@ -1,44 +1,45 @@
 ﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Models;
+using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.ValueObjects;
 
 public class PhoneNumber : ValueObject
 {
-    public string Number {  get; }
+    public string Value {  get; }
 
-    public static Result<PhoneNumber> Create(string rawNumber)
+    public static Result<PhoneNumber, IReadOnlyList<Error>> Create(string rawNumber)
     {
+        var errors = new ErrorList();
+
         if (string.IsNullOrWhiteSpace(rawNumber))
-            return Result.Failure<PhoneNumber>("Phone number is required");
+            errors.Add(new Error(Code: "phone_number.empty", Message: "Phone number is required", Field: nameof(rawNumber)));
 
         var normalizedNumber = Normalize(rawNumber);
 
-        if (!normalizedNumber.StartsWith("+"))
-            return Result.Failure<PhoneNumber>("Phone number must start with '+'");
+        const string PhonePattern = @"^\+[0-9]{8,15}$";
 
-        var digits = normalizedNumber[1..];
+        if (!Regex.IsMatch(normalizedNumber, PhonePattern))
+            errors.Add(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)",Field: nameof(rawNumber)));
 
-        if (!digits.All(char.IsDigit))
-            return Result.Failure<PhoneNumber>("Phone number contains invalid characters");
-
-        if (digits.Length < 8 || digits.Length > 15)
-            return Result.Failure<PhoneNumber>("Phone number length is invalid");
+        if (errors.Any)
+            return Result.Failure<PhoneNumber, IReadOnlyList<Error>>(errors.Items);
 
         var validFormNumber = new PhoneNumber(normalizedNumber);
 
-        return Result.Success(validFormNumber);
+        return Result.Success<PhoneNumber, IReadOnlyList<Error>>(validFormNumber);
     }
 
-    public override string ToString() => Number;
+    public override string ToString() => Value;
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
-        yield return Number;
+        yield return Value;
     }
 
     private PhoneNumber(string number)
     {
-        Number = number;
+        Value = number;
     }
 
     private static string Normalize(string value)

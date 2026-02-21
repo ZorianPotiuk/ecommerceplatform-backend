@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.ValueObjects;
 using System.Text.RegularExpressions;
 
@@ -13,98 +14,102 @@ public class User
     public string Surname { get; }
     public string Email { get; }
     public string PasswordHash { get; }
+    public Role UserRole { get; }
     public PhoneNumber UserPhoneNumber { get; }
     public string? Country { get; }
     public string? Addres { get; } = null;
     public string? City { get; } = string.Empty;
-    public string? Region { get; } = string.Empty ;
-    public PostalCode? UserPostalCode { get; } = null ;
+    public string? Region { get; } = string.Empty;
+    public PostalCode? UserPostalCode { get; } = null;
 
-    private User
-        (Guid id , string name , string surname, string email ,
-        string passwordhash , PhoneNumber phoneNumber , string country ,
-        string? addres, string? city, string? region, PostalCode? postalCode)
-    {
-        Id = id ;
-        Name = name ;
-        Surname = surname ;
-        Email = email ;
-        PasswordHash = passwordhash ;
-        UserPhoneNumber = phoneNumber ;
-        Country = country ;
-        Addres = country ;
-        City = city ;
-        Region = region ;
-        UserPostalCode = postalCode ;
-    }
-
-    public static Result<User> Create
+    public static Result<User, IReadOnlyList<Error>> Create
         (Guid id, string name, string surname, string email,
-        string passwordhash, PhoneNumber phoneNumber, string country,
+        string passwordhash, Role userRole, PhoneNumber phoneNumber, string country,
         string? addres, string? city, string? region, PostalCode? postalCode)
     {
-        var nameValidation = IsValidNamePart(name);
-        
-        if (!nameValidation.IsValid) return Result.Failure<User>(nameof(name) + nameValidation.Error);
-        
-        var surnameValidation = IsValidNamePart(surname);
+        var errors = new ErrorList();
 
-        if (!surnameValidation.IsValid) return Result.Failure<User>(nameof(surname) + surnameValidation.Error);
+        ValidateNamePart(name, errors);
 
-        var emailValidation = IsValidEmail(email);
+        ValidateNamePart(surname, errors);
 
-        if (!emailValidation.IsValid) return Result.Failure<User>(emailValidation.Error);
+        ValidateEmail(email, errors);
 
-        var user = new User(id, name, surname, email, passwordhash, phoneNumber, country, addres, city, region, postalCode);
+        if (!Enum.IsDefined(userRole))
+            errors.Add(new Error(Code: "user.role.invalid_format", Message: "Invalid user role"));
 
-        return Result.Success(user);
+        if (errors.Any)
+            return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
+
+        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber, country, addres, city, region, postalCode);
+
+
+        return Result.Success<User, IReadOnlyList<Error>>(user);
     }
 
-    private static (bool IsValid, string Error) IsValidNamePart(string namePart) 
-    { 
-        if (string.IsNullOrEmpty(namePart) ) 
-            return (false ,"part can't be empty");
+    private static void ValidateNamePart(string namePart, ErrorList errors)
+    {
+        if (string.IsNullOrEmpty(namePart))
+            errors.Add(new Error(Code: "user.name_part.empty", Message: "part can't be empty", Field: nameof(namePart)));
 
-        if (namePart.Length > MaxUserNamePartLength) 
-            return (false ,$"part length can't exceed {MaxUserNamePartLength} characters");
+        if (namePart.Length > MaxUserNamePartLength)
+            errors.Add(new Error(Code: "user.name_part.too_long", Message: $"part length can't exceed {MaxUserNamePartLength} characters", Field: nameof(namePart)));
 
         const string pattern = @"^[A-Za-z'-]+$";
-        
-        return Regex.IsMatch(namePart, pattern) ? (true,string.Empty) : (false, "name can include only A-Z a-z letters and ' - symbols");
+
+        if (!Regex.IsMatch(namePart, pattern))
+            errors.Add(new Error(Code: "user.name_part.invalid_format", Message: "name can include only A-Z a-z letters and ' - symbols", Field: nameof(namePart)));
     }
 
-    private static (bool IsValid, string Error) IsValidEmail(string email)
+    private static void ValidateEmail(string email, ErrorList errorList)
     {
-        if(string.IsNullOrEmpty(email)) 
-            return (false, "Email can't be empty");
+        if (string.IsNullOrEmpty(email))
+            errorList.Add(new Error(Code: "user.email.epmty", Message: "Email can't be empty", Field: nameof(email)));
 
-        if (email.Length > MaxEmailLength) 
-            return (false, $"Email length can't exceed {MaxEmailLength} characters");
+        if (email.Length > MaxEmailLength)
+            errorList.Add(new Error(Code: "user.email.too_long", Message: $"Email length can't exceed {MaxEmailLength} characters", Field: nameof(email)));
 
         int separatorIndex = email.IndexOf('@');
 
         if (separatorIndex <= 0)
-            return (false, "Email must contain a local part before '@'");
+            errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email must contain a local part before '@'", Field: nameof(email)));
 
         if (separatorIndex == email.Length - 1)
-            return (false, "Email must contain a domain part after '@'");
+            errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email must contain a domain part after '@'", Field: nameof(email)));
 
         string localPart = email[..separatorIndex];
         string domain = email[(separatorIndex + 1)..];
 
         if (!domain.Contains('.'))
-            return (false, "Email domain must contain a '.'");
+            errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email domain must contain a '.'", Field: nameof(email)));
 
         const string pattern = @"^[a-zA-Z0-9._-]+$";
 
         if (!Regex.IsMatch(localPart, pattern))
-            return (false, "Email local part contains invalid characters");
+            errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email local part contains invalid characters", Field: nameof(email)));
 
         if (!Regex.IsMatch(domain, pattern))
-            return (false, "Email domain contains invalid characters");
+            errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email domain contains invalid characters", Field: nameof(email)));
 
-        return (true, string.Empty);
     }
-        
-    
+
+    private User
+       (Guid id, string name, string surname, string email,
+       string passwordhash, Role userRole, PhoneNumber phoneNumber, string country,
+       string? addres, string? city, string? region, PostalCode? postalCode)
+    {
+        Id = id;
+        Name = name;
+        Surname = surname;
+        Email = email;
+        PasswordHash = passwordhash;
+        UserRole = userRole;
+        UserPhoneNumber = phoneNumber;
+        Country = country;
+        Addres = addres;
+        City = city;
+        Region = region;
+        UserPostalCode = postalCode;
+    }
+
 }
