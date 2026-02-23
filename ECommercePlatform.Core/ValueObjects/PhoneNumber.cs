@@ -13,14 +13,17 @@ public class PhoneNumber : ValueObject
         var errors = new ErrorList();
 
         if (string.IsNullOrWhiteSpace(rawNumber))
-            errors.Add(new Error(Code: "phone_number.empty", Message: "Phone number is required", Field: nameof(rawNumber)));
+        {
+            errors.Add(new Error(Code: "phone_number.empty", Message: "Phone number is required"));
+            return Result.Failure<PhoneNumber, IReadOnlyList<Error>>(errors.Items);
+        }
 
         var normalizedNumber = Normalize(rawNumber);
 
         const string PhonePattern = @"^\+[0-9]{8,15}$";
 
         if (!Regex.IsMatch(normalizedNumber, PhonePattern))
-            errors.Add(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)",Field: nameof(rawNumber)));
+            errors.Add(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)"));
 
         if (errors.Any)
             return Result.Failure<PhoneNumber, IReadOnlyList<Error>>(errors.Items);
