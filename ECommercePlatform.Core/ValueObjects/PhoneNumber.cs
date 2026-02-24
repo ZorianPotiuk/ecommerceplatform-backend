@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using ECommercePlatform.Core.Models;
+using ECommercePlatform.Core.Results;
 using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.ValueObjects;

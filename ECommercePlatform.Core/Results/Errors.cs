@@ -1,4 +1,4 @@
-﻿namespace ECommercePlatform.Core.Models;
+﻿namespace ECommercePlatform.Core.Results;
 
 public sealed class ErrorList 
 {

@@ -1,6 +1,8 @@
 ﻿using CSharpFunctionalExtensions;
 using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Results;
 using ECommercePlatform.Core.ValueObjects;
+using System.Diagnostics.Metrics;
 using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.Models;
@@ -16,24 +18,29 @@ public class User
     public string PasswordHash { get; }
     public Role UserRole { get; }
     public PhoneNumber UserPhoneNumber { get; }
-    public string? Country { get; }
-    public string? Addres { get; } = null;
-    public string? City { get; } = string.Empty;
-    public string? Region { get; } = string.Empty;
-    public PostalCode? UserPostalCode { get; } = null;
+    public Address? DeliveryAddress { get; }
+
 
     public static Result<User, IReadOnlyList<Error>> Create
-        (Guid id, string name, string surname, string email,
-        string passwordhash, Role userRole, PhoneNumber phoneNumber, string country,
-        string? addres, string? city, string? region, PostalCode? postalCode)
+        (Guid id, string name, string surname, string email, string passwordhash,
+        Role userRole, PhoneNumber phoneNumber ,Address? deliveryAddress)
     {
         var errors = new ErrorList();
 
+        name = name?.Trim() ?? string.Empty;
         ValidateNamePart(name, errors);
 
+        surname = surname?.Trim() ?? string.Empty;
         ValidateNamePart(surname, errors);
 
+        email = email?.Trim() ?? string.Empty;
         ValidateEmail(email, errors);
+        
+        if (id == Guid.Empty)
+            errors.Add(new Error(Code: "user.id.empty", Message: "id is required "));
+
+        if (string.IsNullOrWhiteSpace(passwordhash))
+            errors.Add(new Error(Code: "user.password.empty", Message: "password is required"));
 
         if (!Enum.IsDefined(userRole))
             errors.Add(new Error(Code: "user.role.invalid_format", Message: "Invalid user role"));
@@ -41,7 +48,7 @@ public class User
         if (errors.Any)
             return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
 
-        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber, country, addres, city, region, postalCode);
+        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber , deliveryAddress);
 
 
         return Result.Success<User, IReadOnlyList<Error>>(user);
@@ -49,8 +56,11 @@ public class User
 
     private static void ValidateNamePart(string namePart, ErrorList errors)
     {
-        if (string.IsNullOrEmpty(namePart))
+        if (string.IsNullOrWhiteSpace(namePart))
+        {
             errors.Add(new Error(Code: "user.name_part.empty", Message: "part can't be empty", Field: nameof(namePart)));
+            return;
+        }
 
         if (namePart.Length > MaxUserNamePartLength)
             errors.Add(new Error(Code: "user.name_part.too_long", Message: $"part length can't exceed {MaxUserNamePartLength} characters", Field: nameof(namePart)));
@@ -63,8 +73,11 @@ public class User
 
     private static void ValidateEmail(string email, ErrorList errorList)
     {
-        if (string.IsNullOrEmpty(email))
-            errorList.Add(new Error(Code: "user.email.epmty", Message: "Email can't be empty", Field: nameof(email)));
+        if (string.IsNullOrWhiteSpace(email))
+        { 
+            errorList.Add(new Error(Code: "user.email.empty", Message: "Email can't be empty", Field: nameof(email)));
+            return;
+        }
 
         if (email.Length > MaxEmailLength)
             errorList.Add(new Error(Code: "user.email.too_long", Message: $"Email length can't exceed {MaxEmailLength} characters", Field: nameof(email)));
@@ -72,10 +85,16 @@ public class User
         int separatorIndex = email.IndexOf('@');
 
         if (separatorIndex <= 0)
+        {
             errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email must contain a local part before '@'", Field: nameof(email)));
+            return ;        
+        }
 
         if (separatorIndex == email.Length - 1)
+        {
             errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email must contain a domain part after '@'", Field: nameof(email)));
+            return;
+        }
 
         string localPart = email[..separatorIndex];
         string domain = email[(separatorIndex + 1)..];
@@ -94,9 +113,8 @@ public class User
     }
 
     private User
-       (Guid id, string name, string surname, string email,
-       string passwordhash, Role userRole, PhoneNumber phoneNumber, string country,
-       string? addres, string? city, string? region, PostalCode? postalCode)
+       (Guid id, string name, string surname, string email,string passwordhash,
+        Role userRole, PhoneNumber phoneNumber ,Address? deliveryAddress)
     {
         Id = id;
         Name = name;
@@ -105,11 +123,7 @@ public class User
         PasswordHash = passwordhash;
         UserRole = userRole;
         UserPhoneNumber = phoneNumber;
-        Country = country;
-        Addres = addres;
-        City = city;
-        Region = region;
-        UserPostalCode = postalCode;
+        DeliveryAddress = deliveryAddress;
     }
 
 }

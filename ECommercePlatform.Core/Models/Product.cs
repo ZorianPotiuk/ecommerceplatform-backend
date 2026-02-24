@@ -1,5 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Primitives;
+using ECommercePlatform.Core.Results;
 using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.Models;
@@ -8,23 +10,36 @@ public class Product
 {
     public const int MaxProducNameLength = 20;
     public const int MaxDescriptionLength = 1000;
+    public const uint MaxWeightGramsValue = 5000;
+    public static Dimensions MaxDimensionsMillimetersValues = new(length: 1200 , width: 600 , height: 600);
     public Guid Id { get; }
     public string Name { get; }
     public string Description { get; }
     public int Stocks { get; }
     public Category ProductCategory { get; }
     public decimal Price { get; }
+    public uint WeightGrams { get; }
+    public Dimensions DimensionsMillimeters { get; }
     public string? ImageUrl { get; }
 
     public static Result<Product, IReadOnlyList<Error>> Create(
       Guid id, string name, string description, int stocks,
-      Category productCategory, decimal price, string? imageUrl)
+      Category productCategory, decimal price, uint weightGrams,
+      Dimensions dimensions, string? imageUrl) 
     {
         var errors = new ErrorList();
-
+        
+        name = name?.Trim() ?? string.Empty;
         ValidateName(name, errors);
 
         ValidateDescription(description, errors);
+
+        ValidateWeightGrams (weightGrams, errors);
+
+        ValidateDimensions(dimensions, errors);
+
+        if (id == Guid.Empty)
+            errors.Add(new Error(Code: "product.id.empty", Message: "id is required "));
 
         if (stocks < 0)
             errors.Add(new Error(Code: "product.stocks.negative", Message: "Stocks can't be less than 0", Field: nameof(stocks)));
@@ -38,28 +53,40 @@ public class Product
         if (errors.Any)
             return Result.Failure<Product, IReadOnlyList<Error>>(errors.Items);
 
-        var product = new Product(id, name, description, stocks, productCategory, price, imageUrl);
+        var product = new Product(id, name, description, stocks, productCategory, price, weightGrams, dimensions, imageUrl);
 
         return Result.Success<Product, IReadOnlyList<Error>>(product);
     }
 
-    private Product(
-        Guid id, string name, string description, int stocks,
-        Category productCategory, decimal price, string? imageUrl)
+    private static void ValidateDimensions(Dimensions dimensions, ErrorList errors)
     {
-        Id = id;
-        Name = name;
-        Description = description;
-        Stocks = stocks;
-        ProductCategory = productCategory;
-        Price = price;
-        ImageUrl = imageUrl;
+        if (Dimensions.HasAnyZero(dimensions))
+        {
+            errors.Add(new Error(Code: "product.dimensions_millimeters.dimension_zero",Message: $"no dimension field can be zero ",Field: nameof(dimensions)));
+        }    
+
+        if (Dimensions.ExceedOne(dimensions, MaxDimensionsMillimetersValues))
+            errors.Add(new Error(Code: "product.dimensions_millimeters.invalid_dimension",
+                Message: $"Dimension exceed alloved values : length - {MaxDimensionsMillimetersValues.Length},Width - {MaxDimensionsMillimetersValues.Width},height - {MaxDimensionsMillimetersValues.Height}",
+                Field: nameof(dimensions)));
+    }
+
+    private static void ValidateWeightGrams(uint weightGrams, ErrorList errors)
+    {
+        if (weightGrams == 0)
+            errors.Add(new Error(Code: "product.weight_grams.zero", Message: "Weight can't be 0", Field: nameof(weightGrams)));
+
+        if (weightGrams > MaxWeightGramsValue)
+            errors.Add(new Error(Code: "product.weight_grams.too_large", Message: $"weight can't be larger {MaxWeightGramsValue}", Field: nameof(weightGrams)));
     }
 
     private static void ValidateName(string name, ErrorList errors)
     {
         if (string.IsNullOrEmpty(name))
+        {
             errors.Add(new Error(Code: "product.name.empty", Message: "Product name can't be empty", Field: nameof(name)));
+            return;
+        }
 
         if (name.Length > MaxProducNameLength)
             errors.Add(new Error(Code: "product.name.too_long", Message: $"Product name length can't exceed {MaxProducNameLength} characters", Field: nameof(name)));
@@ -77,6 +104,22 @@ public class Product
 
         if (description.Length > MaxDescriptionLength)
             errors.Add(new Error(Code: "product.description.too_long", Message: $"Product description length can't exceed {MaxDescriptionLength} characters", Field: nameof(description)));
+    }
+
+    private Product(
+      Guid id, string name, string description, int stocks,
+      Category productCategory, decimal price, uint weightGrams,
+      Dimensions dimensions, string? imageUrl)
+    {
+        Id = id;
+        Name = name;
+        Description = description;
+        Stocks = stocks;
+        ProductCategory = productCategory;
+        Price = price;
+        WeightGrams = weightGrams;
+        DimensionsMillimeters = dimensions;
+        ImageUrl = imageUrl;
     }
 
 }

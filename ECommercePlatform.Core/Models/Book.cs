@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Results;
 using ECommercePlatform.Core.ValueObjects;
 
 namespace ECommercePlatform.Core.Models;
@@ -46,6 +47,9 @@ public partial class Book
         ValidatePages(pages, errors);
 
         ValidateIsbns(primaryIsbn, errors, secondaryIsbn);
+
+        if (id == Guid.Empty)
+            errors.Add(new Error(Code: "book.id.empty", Message: "id is required "));
 
         if (translationPublisher is not null)
             ValidatePublisher(translationPublisher, errors);
