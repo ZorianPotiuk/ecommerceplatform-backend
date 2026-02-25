@@ -48,7 +48,7 @@ public class Product
             errors.Add(new Error(Code: "product.price.non_positive", Message: "Price must be greater than 0", Field: nameof(price)));
 
         if (!Enum.IsDefined(productCategory))
-            errors.Add(new Error(Code: "product.category.invalid_format", Message: "Invalid product category", Field: nameof(productCategory)));
+            errors.Add(new Error(Code: "product.category.non_existent_value", Message: "Non existent product category", Field: nameof(productCategory)));
 
         if (errors.Any)
             return Result.Failure<Product, IReadOnlyList<Error>>(errors.Items);

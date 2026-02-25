@@ -2,7 +2,6 @@
 using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Results;
 using ECommercePlatform.Core.ValueObjects;
-using System.Diagnostics.Metrics;
 using System.Text.RegularExpressions;
 
 namespace ECommercePlatform.Core.Models;
@@ -23,7 +22,7 @@ public class User
 
     public static Result<User, IReadOnlyList<Error>> Create
         (Guid id, string name, string surname, string email, string passwordhash,
-        Role userRole, PhoneNumber phoneNumber ,Address? deliveryAddress)
+        Role userRole, PhoneNumber phoneNumber, Address? deliveryAddress)
     {
         var errors = new ErrorList();
 
@@ -35,7 +34,7 @@ public class User
 
         email = email?.Trim() ?? string.Empty;
         ValidateEmail(email, errors);
-        
+
         if (id == Guid.Empty)
             errors.Add(new Error(Code: "user.id.empty", Message: "id is required "));
 
@@ -43,12 +42,12 @@ public class User
             errors.Add(new Error(Code: "user.password.empty", Message: "password is required"));
 
         if (!Enum.IsDefined(userRole))
-            errors.Add(new Error(Code: "user.role.invalid_format", Message: "Invalid user role"));
+            errors.Add(new Error(Code: "user.role.non_existent_value", Message: "Non existent user role"));
 
         if (errors.Any)
             return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
 
-        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber , deliveryAddress);
+        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber, deliveryAddress);
 
 
         return Result.Success<User, IReadOnlyList<Error>>(user);
@@ -58,7 +57,7 @@ public class User
     {
         if (string.IsNullOrWhiteSpace(namePart))
         {
-            errors.Add(new Error(Code: "user.name_part.empty", Message: "part can't be empty", Field: nameof(namePart)));
+            errors.Add(new Error(Code: "user.name_part.empty", Message: "part is required", Field: nameof(namePart)));
             return;
         }
 
@@ -74,7 +73,7 @@ public class User
     private static void ValidateEmail(string email, ErrorList errorList)
     {
         if (string.IsNullOrWhiteSpace(email))
-        { 
+        {
             errorList.Add(new Error(Code: "user.email.empty", Message: "Email can't be empty", Field: nameof(email)));
             return;
         }
@@ -87,7 +86,7 @@ public class User
         if (separatorIndex <= 0)
         {
             errorList.Add(new Error(Code: "user.email.invalid_format", Message: "Email must contain a local part before '@'", Field: nameof(email)));
-            return ;        
+            return;
         }
 
         if (separatorIndex == email.Length - 1)
@@ -113,8 +112,8 @@ public class User
     }
 
     private User
-       (Guid id, string name, string surname, string email,string passwordhash,
-        Role userRole, PhoneNumber phoneNumber ,Address? deliveryAddress)
+       (Guid id, string name, string surname, string email, string passwordhash,
+        Role userRole, PhoneNumber phoneNumber, Address? deliveryAddress)
     {
         Id = id;
         Name = name;

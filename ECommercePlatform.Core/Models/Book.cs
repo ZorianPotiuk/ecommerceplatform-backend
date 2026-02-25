@@ -49,7 +49,7 @@ public partial class Book
         ValidateIsbns(primaryIsbn, errors, secondaryIsbn);
 
         if (id == Guid.Empty)
-            errors.Add(new Error(Code: "book.id.empty", Message: "id is required "));
+            errors.Add(new Error(Code: "book.id.empty", Message: "id is required"));
 
         if (translationPublisher is not null)
             ValidatePublisher(translationPublisher, errors);
@@ -61,7 +61,9 @@ public partial class Book
         if (errors.Any)
             return Result.Failure<Book, IReadOnlyList<Error>>(errors.Items);
 
-        var book = new Book(id, author, genres, language,
+        var genresCopy = genres.ToArray();
+
+        var book = new Book(id, author, genresCopy, language,
             publicationYear, publisher, pages, primaryIsbn, secondaryIsbn, translationPublisher,
             originalLanguage, creationYear);
 
