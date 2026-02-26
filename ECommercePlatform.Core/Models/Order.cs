@@ -72,9 +72,9 @@ public class Order
 
     private static void ValidateFinalPrice(ItemSnapshot[] itemsSnapshots, decimal finalPrice, ErrorList errors)
     {
-        if (finalPrice < 0)
+        if (finalPrice <= 0)
         {
-            errors.Add(new Error(Code: "order.final_price.negative", Message: "FinalPrice can't be negative", Field: nameof(finalPrice)));
+            errors.Add(new Error(Code: "order.final_price.non_positive", Message: "FinalPrice must be greater than 0", Field: nameof(finalPrice)));
 
             return;
         }

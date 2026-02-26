@@ -10,24 +10,19 @@ public class BookYear : ValueObject
 
     public string Value { get; }
 
-    public static Result<BookYear, IReadOnlyList<Error>> Create(int year, bool isBeforeCommonEra)
+    public static Result<BookYear, Error> Create(int year, bool isBeforeCommonEra)
     {
-        var errors = new ErrorList();
-
         if (year < 0)
-            errors.Add(new Error(Code: "book_year.negative", Message: "Year must be a non-negative number"));
+            Result.Failure<BookYear, Error>(new Error(Code: "book_year.negative", Message: "Year must be a non-negative number"));
 
         if (year > DateTime.Now.Year)
-            errors.Add(new Error(Code: "book_year.in_future", Message: "Year can't be greater than the present year"));
-
-        if (errors.Any)
-            return Result.Failure<BookYear, IReadOnlyList<Error>>(errors.Items);
+            Result.Failure<BookYear, Error>(new Error(Code: "book_year.in_future", Message: "Year can't be greater than the present year"));
 
         var serializedYear = Serialize(year, isBeforeCommonEra);
 
         var result = new BookYear(serializedYear);
 
-        return Result.Success<BookYear, IReadOnlyList<Error>>(result);
+        return Result.Success<BookYear, Error>(result);
     }
 
     protected override IEnumerable<object> GetEqualityComponents()

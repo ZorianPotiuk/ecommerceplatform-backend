@@ -4,7 +4,7 @@ using ECommercePlatform.Core.ValueObjects;
 
 namespace ECommercePlatform.Core.Models;
 
-public partial class Book
+public class Book
 {
     public const int MaxAuthorLength = 50;
     public const int MaxGenreLength = 15;
@@ -57,6 +57,8 @@ public partial class Book
         if (originalLanguage is not null)
             ValidateLanguage(originalLanguage, errors);
 
+        if (publicationYear is null)
+            errors.Add(new Error(Code: "order.publication_year.empty", Message: "publicationYear  is required", Field: nameof(publicationYear)));
 
         if (errors.Any)
             return Result.Failure<Book, IReadOnlyList<Error>>(errors.Items);
@@ -73,6 +75,9 @@ public partial class Book
 
     private static void ValidateIsbns(ISBN primaryIsbn, ErrorList errors, ISBN? secondaryIsbn)
     {
+        if (primaryIsbn.Value is null)
+            errors.Add(new Error(Code: "book.author.primaryisbn", Message: "PrimaryIsbn is required", Field: nameof (primaryIsbn)));
+
         if (secondaryIsbn is not null)
         {
             if (primaryIsbn.Value.Length == secondaryIsbn.Value.Length)

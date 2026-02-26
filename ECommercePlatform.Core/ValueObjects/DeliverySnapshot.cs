@@ -11,12 +11,13 @@ public class DeliverySnapshot : ValueObject
     public DeliveryMethod DeliveryMethod { get; }
     public string RecipientName { get; }
     public PhoneNumber RecipientPhoneNumber { get; }
+    public decimal DeveryPrice {  get; }
     public DateOnly? EstimatedDeliveryDateUtc { get; }
     public Address? Address { get; }
     public PickupPointCode? PickupPointCode { get; }
 
     public static Result<DeliverySnapshot, IReadOnlyList<Error>> Create(DeliveryMethod deliveryMethod, string recipientName,
-        PhoneNumber recipientPhoneNumber, DateOnly? estimatedDeliveryDateUtc, Address? address, PickupPointCode? pickupPointCode)
+        PhoneNumber recipientPhoneNumber, decimal deveryPrice, DateOnly? estimatedDeliveryDateUtc, Address? address, PickupPointCode? pickupPointCode)
     {
         var errors = new ErrorList();
 
@@ -31,8 +32,11 @@ public class DeliverySnapshot : ValueObject
             errors.Add(new Error(Code: "delivery_sanpshot.delivery_method.non_existent_value", Message: "Non existent delivery method", Field: nameof(deliveryMethod)));
 
         if (recipientPhoneNumber is null)
-            errors.Add(new Error(Code: "delivery_sanpshot.phoneNumber.empty", Message: "PhoneNumber is required", Field: nameof(recipientPhoneNumber)));
-
+            errors.Add(new Error(Code: "delivery_sanpshot.recipient_phone_number.empty", Message: "PhoneNumber is required", Field: nameof(recipientPhoneNumber)));
+        
+        if (deveryPrice <= 0)
+            errors.Add(new Error(Code: "order.devery_price.non_positive", Message: "DeveryPrice must be greater than 0", Field: nameof(deveryPrice)));    
+        
         if (errors.Any)
             return Result.Failure<DeliverySnapshot, IReadOnlyList<Error>>(errors.Items);
 

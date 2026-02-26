@@ -11,30 +11,23 @@ public class PostalCode : ValueObject
 
     public string Value { get; }
 
-    public static Result<PostalCode, IReadOnlyList<Error>> Create(string rawCode)
+    public static Result<PostalCode, Error> Create(string rawCode)
     {
-        var errors = new ErrorList();
 
         if (string.IsNullOrWhiteSpace(rawCode))
-        {
-            errors.Add(new Error(Code: "postal_code.empty", Message: "Postal code is required"));
-            return Result.Failure<PostalCode, IReadOnlyList<Error>>(errors.Items);
-        }
-
+            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.empty", Message: "Postal code is required"));
+        
         var normalizedCode = Normalize(rawCode);
 
         if (normalizedCode.Length != StandardPostalCodeLength)
-            errors.Add(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters"));
+            Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters"));
 
         if (!IsValidForm(normalizedCode))
-            errors.Add(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format"));
-
-        if (errors.Any)
-            return Result.Failure<PostalCode, IReadOnlyList<Error>>(errors.Items);
+            Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format"));
 
         var validFormPostalCode = new PostalCode(normalizedCode);
 
-        return Result.Success<PostalCode, IReadOnlyList<Error>>(validFormPostalCode);
+        return Result.Success<PostalCode, Error>(validFormPostalCode);
     }
 
     public override string ToString() => Value;

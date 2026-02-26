@@ -8,29 +8,22 @@ public class PhoneNumber : ValueObject
 {
     public string Value {  get; }
 
-    public static Result<PhoneNumber, IReadOnlyList<Error>> Create(string rawNumber)
+    public static Result<PhoneNumber, Error> Create(string rawNumber)
     {
-        var errors = new ErrorList();
 
         if (string.IsNullOrWhiteSpace(rawNumber))
-        {
-            errors.Add(new Error(Code: "phone_number.empty", Message: "Phone number is required"));
-            return Result.Failure<PhoneNumber, IReadOnlyList<Error>>(errors.Items);
-        }
-
+            return Result.Failure<PhoneNumber, Error>(new Error(Code: "phone_number.empty", Message: "Phone number is required"));
+        
         var normalizedNumber = Normalize(rawNumber);
 
         const string PhonePattern = @"^\+[0-9]{8,15}$";
 
         if (!Regex.IsMatch(normalizedNumber, PhonePattern))
-            errors.Add(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)"));
-
-        if (errors.Any)
-            return Result.Failure<PhoneNumber, IReadOnlyList<Error>>(errors.Items);
+            Result.Failure<PhoneNumber, Error>(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)"));
 
         var validFormNumber = new PhoneNumber(normalizedNumber);
 
-        return Result.Success<PhoneNumber, IReadOnlyList<Error>>(validFormNumber);
+        return Result.Success<PhoneNumber, Error>(validFormNumber);
     }
 
     public override string ToString() => Value;
