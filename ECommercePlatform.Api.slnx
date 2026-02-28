@@ -2,6 +2,6 @@
   <Project Path="ECommercePlatform.Api/ECommercePlatform.Api.csproj" />
   <Project Path="ECommercePlatform.Core/ECommercePlatform.Core.csproj" />
   <Project Path="ECommercePlatform.DbAccess/ECommercePlatform.DbAccess.csproj" />
+  <Project Path="ECommercePlatform.Infrastructure/ECommercePlatform.Infrastructure.csproj" Id="d90cf3da-4a7d-42fc-ae7c-59a84762917a" />
   <Project Path="ECommercePlatform.Logic/ECommercePlatform.Logic.csproj" />
-  <Project Path="Infrastructure/Infrastructure.csproj" />
 </Solution>

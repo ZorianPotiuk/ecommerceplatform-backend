@@ -5,16 +5,19 @@ namespace ECommercePlatform.Core.Models;
 
 public class ItemSnapshot
 {
-    public Guid Id { get;}
+    public Guid OrderId { get;}
     public Guid ProductId { get;}
     public string ProductName { get;}
     public decimal UnitPrice { get;}
     public int Quantity { get;}
     public decimal TotalPrice => UnitPrice * Quantity;
 
-    public static Result<ItemSnapshot, IReadOnlyList<Error>> Create(Product product, int quantity)
+    public static Result<ItemSnapshot, IReadOnlyList<Error>> Create(Guid orderId, Product product, int quantity)
     {
         var errors = new ErrorList();
+
+        if (orderId == Guid.Empty)
+            errors.Add(new Error(Code: "item_snapshot.order_id.empty", Message: "Order Id is required", Field: nameof(orderId)));
 
         if (product is null)
             errors.Add(new Error(Code: "item_snapshot.product.empty", Message: "Product can't be null"));
@@ -30,9 +33,9 @@ public class ItemSnapshot
         return Result.Success<ItemSnapshot, IReadOnlyList<Error>>(itemSnapshot);
     }
 
-    private ItemSnapshot(Guid id ,Guid productId , string productName , decimal unitPrice , int quantity)
+    private ItemSnapshot(Guid orderId ,Guid productId , string productName , decimal unitPrice , int quantity)
     {
-        Id = id;
+        OrderId = orderId;
         ProductId = productId;
         ProductName = productName;
         UnitPrice = unitPrice;

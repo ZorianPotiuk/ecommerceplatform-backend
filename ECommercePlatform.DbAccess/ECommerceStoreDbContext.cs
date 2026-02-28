@@ -1,0 +1,30 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
+namespace ECommercePlatform.DbAccess;
+
+public sealed class ECommerceStoreDbContext : DbContext
+{
+    private readonly IConfiguration _configuration;
+
+    public ECommerceStoreDbContext(){}
+    public ECommerceStoreDbContext(DbContextOptions<ECommerceStoreDbContext> options , IConfiguration configuration)
+        :base(options)
+    {
+        _configuration = configuration;
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (optionsBuilder.IsConfigured) return;
+
+        var cs = _configuration?.GetConnectionString("EcomerceStore")
+            ?? "";
+
+        optionsBuilder.UseNpgsql(cs);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    => modelBuilder.ApplyConfigurationsFromAssembly(typeof(ECommerceStoreDbContext).Assembly);
+
+}
