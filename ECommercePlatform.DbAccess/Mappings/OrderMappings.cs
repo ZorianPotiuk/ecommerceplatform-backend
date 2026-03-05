@@ -1,0 +1,51 @@
+﻿using ECommercePlatform.Core.Exceptions;
+using ECommercePlatform.Core.Models;
+using ECommercePlatform.DbAccess.Entities.Main;
+
+namespace ECommercePlatform.DbAccess.Mappings;
+
+public static class OrderMappings
+{
+    public static OrderEntity ToEntity(this Order model)
+    {
+        return model is null
+            ? throw new ArgumentNullException(nameof(model))
+            : new OrderEntity
+            {
+                Id = model.Id,
+                UserId = model.UserId,
+                FinalPrice = model.FinalPrice,
+                CreationTime = model.CreationTime,
+                Status = model.Status,
+                DeliverySnapshot = model.DeliverySnapshot.ToEntity(),
+                ItemsSnapshots = model.ItemsSnapshots
+                    .Select(x => x.ToEntity())
+                    .ToList()
+            };
+    }
+
+    public static Order ToDomain(this OrderEntity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+
+        var deliverySnapshot = entity.DeliverySnapshot.ToDomain();
+
+        var items = entity.ItemsSnapshots
+            .Select(x => x.ToDomain())
+            .ToArray();
+
+        var orderResult = Order.Create(
+            entity.Id,
+            entity.UserId,
+            items,
+            entity.FinalPrice,
+            entity.CreationTime,
+            entity.Status,
+            deliverySnapshot);
+
+        if (orderResult.IsFailure)
+            throw new InvalidStoredDataException(nameof(Order), orderResult.Error, entity.Id);
+
+        return orderResult.Value;
+    }
+}

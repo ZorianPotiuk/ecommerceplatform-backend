@@ -18,8 +18,10 @@ public sealed class ECommerceStoreDbContext : DbContext
     {
         if (optionsBuilder.IsConfigured) return;
 
-        var cs = _configuration?.GetConnectionString("EcomerceStore")
-            ?? "";
+        var cs = _configuration?.GetConnectionString("EcomerceStore");
+
+        if (string.IsNullOrWhiteSpace(cs))
+            return;
 
         optionsBuilder.UseNpgsql(cs);
     }

@@ -113,10 +113,8 @@ public class Book
                 continue;
             }
 
-            var trimmed = genre.Trim();
-
-            if (trimmed.Length > MaxGenreLength)
-                errors.Add(new Error("book.genres.too_long", $"genre '{trimmed}' length can't exceed {MaxGenreLength} characters", nameof(genres)));
+            if (genre.Length > MaxGenreLength)
+                errors.Add(new Error("book.genres.too_long", $"genre '{genre}' length can't exceed {MaxGenreLength} characters", nameof(genres)));
         }
     }
 
