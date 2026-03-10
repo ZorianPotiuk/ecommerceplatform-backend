@@ -15,5 +15,7 @@ public sealed class BookEntity
     public string? TranslationPublisher { get; set; }
     public string? OriginalLanguage { get; set; }
     public string? CreationYear { get; set; }
-    public ICollection<BookGenreEntity> Genres { get; set; } = new List<BookGenreEntity>();
+    public ICollection<BookGenreEntity> GenresEntity { get; set; } = new List<BookGenreEntity>();
+
+    public ProductEntity ProductEntity { get; set; } = null!;
 }

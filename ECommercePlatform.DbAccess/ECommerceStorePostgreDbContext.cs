@@ -3,12 +3,13 @@ using Microsoft.Extensions.Configuration;
 
 namespace ECommercePlatform.DbAccess;
 
-public sealed class ECommerceStoreDbContext : DbContext
+public sealed class ECommerceStorePostgreDbContext : DbContext
 {
     private readonly IConfiguration _configuration;
 
-    public ECommerceStoreDbContext(){}
-    public ECommerceStoreDbContext(DbContextOptions<ECommerceStoreDbContext> options , IConfiguration configuration)
+    public ECommerceStorePostgreDbContext(){}
+
+    public ECommerceStorePostgreDbContext(DbContextOptions<ECommerceStorePostgreDbContext> options , IConfiguration configuration)
         :base(options)
     {
         _configuration = configuration;
@@ -27,6 +28,6 @@ public sealed class ECommerceStoreDbContext : DbContext
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
-    => modelBuilder.ApplyConfigurationsFromAssembly(typeof(ECommerceStoreDbContext).Assembly);
+    => modelBuilder.ApplyConfigurationsFromAssembly(typeof(ECommerceStorePostgreDbContext).Assembly);
 
 }

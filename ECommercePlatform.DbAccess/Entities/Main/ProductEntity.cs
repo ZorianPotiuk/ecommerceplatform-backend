@@ -12,6 +12,6 @@ public sealed class ProductEntity
     public Category ProductCategory { get; set; }
     public decimal Price { get; set; }
     public int WeightGrams { get; set; }
-    public DimensionsEntity DimensionsMillimeters { get; set; } = null!;
+    public DimensionsEntity DimensionsMillimetersEntity { get; set; } = null!;
     public string? ImageUrl { get; set; }
 }

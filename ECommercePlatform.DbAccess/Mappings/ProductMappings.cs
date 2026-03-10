@@ -20,7 +20,7 @@ public static class ProductMappings
                 ProductCategory = model.ProductCategory,
                 Price = model.Price,
                 WeightGrams = checked((int)model.WeightGrams),
-                DimensionsMillimeters = model.DimensionsMillimeters.ToEntity(),
+                DimensionsMillimetersEntity = model.DimensionsMillimeters.ToEntity(),
                 ImageUrl = model.ImageUrl
             };
     }
@@ -29,7 +29,7 @@ public static class ProductMappings
     {
         ArgumentNullException.ThrowIfNull(entity);
 
-        Dimensions dimensions = entity.DimensionsMillimeters.ToDomain();
+        Dimensions dimensions = entity.DimensionsMillimetersEntity.ToDomain();
 
         uint weightGrams = (uint)entity.WeightGrams;
 

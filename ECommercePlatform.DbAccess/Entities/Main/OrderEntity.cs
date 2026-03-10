@@ -10,6 +10,6 @@ public sealed class OrderEntity
     public decimal FinalPrice { get; set; }
     public DateTime CreationTime { get; set; }
     public OrderStatus Status { get; set; }
-    public ICollection<ItemSnapshotEntity> ItemsSnapshots { get; set; } = new List<ItemSnapshotEntity>();
-    public DeliverySnapshotEntity DeliverySnapshot { get; set; } = null!;
+    public ICollection<ItemSnapshotEntity> ItemsSnapshotEntitys { get; set; } = new List<ItemSnapshotEntity>();
+    public DeliveryInfoSnapshotEntity DeliveryInfoSnapshotEntity { get; set; } = null!;
 }

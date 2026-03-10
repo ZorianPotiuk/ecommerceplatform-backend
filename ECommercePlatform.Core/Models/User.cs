@@ -44,11 +44,11 @@ public class User
         if (!Enum.IsDefined(userRole))
             errors.Add(new Error(Code: "user.role.non_existent_value", Message: "Non existent user role"));
 
+        if (phoneNumber is null)
+            errors.Add(new Error(Code: "user.phone_number.empty", Message: "PhoneNumber is required", Field: nameof(phoneNumber)));
+        
         if (errors.Any)
             return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
-       
-        if (phoneNumber is null)
-            errors.Add(new Error(Code: "delivery_sanpshot.phone_number.empty", Message: "PhoneNumber is required", Field: nameof(phoneNumber)));
 
         var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber, deliveryAddress);
 

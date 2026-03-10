@@ -13,13 +13,13 @@ public class Order
     public decimal FinalPrice { get; }
     public DateTime CreationTime { get; }
     public OrderStatus Status { get; }
-    public DeliverySnapshot DeliverySnapshot { get; }
+    public DeliveryInfoSnapshot DeliveryInfoSnapshot { get; }
 
     private ItemSnapshot[] _itemsSnapshots;
 
     public static Result<Order, IReadOnlyList<Error>> Create(
     Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice,
-    DateTime creatinTime, OrderStatus status, DeliverySnapshot deliverySnapshot)
+    DateTime creatinTime, OrderStatus status, DeliveryInfoSnapshot deliverySnapshot)
     {
         var errors = new ErrorList();
 
@@ -104,7 +104,7 @@ public class Order
     }
 
     private Order(Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice,
-        DateTime creatinTime, OrderStatus status, DeliverySnapshot deliverySnapshot)
+        DateTime creatinTime, OrderStatus status, DeliveryInfoSnapshot deliverySnapshot)
     {
         Id = id;
         UserId = userId;
@@ -112,6 +112,6 @@ public class Order
         FinalPrice = finalPrice;
         CreationTime = creatinTime;
         Status = status;
-        DeliverySnapshot = deliverySnapshot;
+        DeliveryInfoSnapshot = deliverySnapshot;
     }
 }

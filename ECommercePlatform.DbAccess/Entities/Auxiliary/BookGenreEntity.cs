@@ -6,5 +6,6 @@ public sealed class BookGenreEntity
 {
     public Guid BookId { get; set; }
     public string Genre { get; set; } = null!;
-    public BookEntity Book { get; set; } = null!;
+    public BookEntity BookEntity { get; set; } = null!;
 }
+  

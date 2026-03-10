@@ -20,7 +20,7 @@ public static class UserMappings
                 PasswordHash = model.PasswordHash,
                 UserRole = model.UserRole,
                 PhoneNumber = model.UserPhoneNumber.Value,
-                DeliveryAddress = model.DeliveryAddress?.ToEntity()
+                DeliveryAddressEntity = model.DeliveryAddress?.ToEntity()
             };
     }
 
@@ -33,7 +33,7 @@ public static class UserMappings
         if (phoneNumberResult.IsFailure)
             throw new InvalidStoredValueException(nameof(PhoneNumber), [phoneNumberResult.Error]);
 
-        var address = entity.DeliveryAddress?.ToDomain();
+        var address = entity.DeliveryAddressEntity?.ToDomain();
 
         var userResult = User.Create(
             entity.Id,

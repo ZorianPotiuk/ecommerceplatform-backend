@@ -7,5 +7,5 @@ public sealed class ItemSnapshotEntity
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
 
-    public OrderEntity Order { get; set; } = null!;
+    public OrderEntity OrderEntity { get; set; } = null!;
 }

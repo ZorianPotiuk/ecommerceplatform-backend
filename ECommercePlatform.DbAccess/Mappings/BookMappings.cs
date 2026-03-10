@@ -31,10 +31,10 @@ public static class BookMappings
                 {
                     BookId = model.Id,
                     Genre = g,
-                    Book = bookEntity
+                    BookEntity = bookEntity
                 })
                 .ToList();
-        bookEntity.Genres = ganres;
+        bookEntity.GenresEntity = ganres;
 
         return bookEntity;
     }
@@ -55,7 +55,7 @@ public static class BookMappings
         if (entity.CreationYear is not null)
             creationYear = CreateBookYearOrThrow(entity.CreationYear);
 
-        var genres = entity.Genres?
+        var genres = entity.GenresEntity?
             .Select(x => x.Genre)
             .ToArray() ?? Array.Empty<string>();
 

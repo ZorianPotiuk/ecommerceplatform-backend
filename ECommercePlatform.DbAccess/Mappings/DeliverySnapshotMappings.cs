@@ -6,23 +6,23 @@ namespace ECommercePlatform.DbAccess.Mappings;
 
 public static class DeliverySnapshotMappings
 {
-    public static DeliverySnapshotEntity ToEntity(this DeliverySnapshot model)
+    public static DeliveryInfoSnapshotEntity ToEntity(this DeliveryInfoSnapshot model)
     {
         return model is null
             ? throw new ArgumentNullException(nameof(model))
-            : new DeliverySnapshotEntity
+            : new DeliveryInfoSnapshotEntity
             {
                 DeliveryMethod = model.DeliveryMethod,
                 RecipientName = model.RecipientName,
                 RecipientPhoneNumber = model.RecipientPhoneNumber.Value,
                 DeliveryPrice = model.DeveryPrice,
                 EstimatedDeliveryDateUtc = model.EstimatedDeliveryDateUtc,
-                Address = model.Address?.ToEntity(),
+                AddressEntity = model.Address?.ToEntity(),
                 PickupPointCode = model.PickupPointCode?.Value
             };
     }
 
-    public static DeliverySnapshot ToDomain(this DeliverySnapshotEntity entity)
+    public static DeliveryInfoSnapshot ToDomain(this DeliveryInfoSnapshotEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
 
@@ -40,9 +40,9 @@ public static class DeliverySnapshotMappings
             pickupPointCode = pickupResult.Value;
         }
 
-        var address = entity.Address?.ToDomain();
+        var address = entity.AddressEntity?.ToDomain();
 
-        var snapshotResult = DeliverySnapshot.Create(
+        var snapshotResult = DeliveryInfoSnapshot.Create(
             entity.DeliveryMethod,
             entity.RecipientName,
             phoneResult.Value,
@@ -52,7 +52,7 @@ public static class DeliverySnapshotMappings
             pickupPointCode);
 
         if (snapshotResult.IsFailure)
-            throw new InvalidStoredValueException(nameof(DeliverySnapshot), snapshotResult.Error);
+            throw new InvalidStoredValueException(nameof(DeliveryInfoSnapshot), snapshotResult.Error);
 
         return snapshotResult.Value;
     }

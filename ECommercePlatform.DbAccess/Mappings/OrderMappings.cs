@@ -17,8 +17,8 @@ public static class OrderMappings
                 FinalPrice = model.FinalPrice,
                 CreationTime = model.CreationTime,
                 Status = model.Status,
-                DeliverySnapshot = model.DeliverySnapshot.ToEntity(),
-                ItemsSnapshots = model.ItemsSnapshots
+                DeliveryInfoSnapshotEntity = model.DeliveryInfoSnapshot.ToEntity(),
+                ItemsSnapshotEntitys = model.ItemsSnapshots
                     .Select(x => x.ToEntity())
                     .ToList()
             };
@@ -28,9 +28,9 @@ public static class OrderMappings
     {
         ArgumentNullException.ThrowIfNull(entity);
 
-        var deliverySnapshot = entity.DeliverySnapshot.ToDomain();
+        var deliverySnapshot = entity.DeliveryInfoSnapshotEntity.ToDomain();
 
-        var items = entity.ItemsSnapshots
+        var items = entity.ItemsSnapshotEntitys
             .Select(x => x.ToDomain())
             .ToArray();
 

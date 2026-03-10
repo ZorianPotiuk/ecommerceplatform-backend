@@ -2,6 +2,6 @@
 
 public enum Category 
 {
-    book = 0,
-    other = 1
+    uncategoriz_product = 0,
+    book = 1
 }

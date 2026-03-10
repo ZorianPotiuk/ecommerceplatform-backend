@@ -4,6 +4,8 @@ using ECommercePlatform.DbAccess.Entities.Auxiliary;
 namespace ECommercePlatform.DbAccess.Entities.Main;
 public sealed class UserEntity
 {
+    public const string TableName = "Users";
+
     public Guid Id { get; set; }
     public string Name { get; set; } = null!;
     public string Surname { get; set; } = null!;
@@ -11,5 +13,5 @@ public sealed class UserEntity
     public string PasswordHash { get; set; } = null!;
     public Role UserRole { get; set; }
     public string PhoneNumber { get; set; } = null!;
-    public AddressEntity? DeliveryAddress { get; set; }
+    public AddressEntity? DeliveryAddressEntity { get; set; }
 }
