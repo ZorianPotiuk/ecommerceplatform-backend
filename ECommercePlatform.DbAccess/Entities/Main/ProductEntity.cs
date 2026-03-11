@@ -5,6 +5,7 @@ namespace ECommercePlatform.DbAccess.Entities.Main;
 
 public sealed class ProductEntity
 {
+    public const string TableName = "Products";
     public Guid Id { get; set; }
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

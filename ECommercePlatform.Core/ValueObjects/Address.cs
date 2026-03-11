@@ -7,21 +7,21 @@ public class Address : ValueObject
 {
     public const int MaxCountryLength = 56;
     public const int MaxCityLength = 60;
-    public const int MaxBuildingLength = 20;
+    public const int MaxStreetLength = 60;
     public const int MaxRegionLength = 60;
     public const int MaxApartmentLength = 20;
     public const int MaxAdditionalInfoLength = 300;
 
     public string Country { get; }
     public string City { get; }
-    public string Building {  get; }
+    public string Street {  get; }
     public PostalCode PostalCode { get; }
     public string? Region { get; }
     public string? Apartment { get; }
     public string? AdditionalInfo { get; }
 
     public static Result<Address, IReadOnlyList<Error>> Create(
-        string country, string city, string building, PostalCode postalCode,
+        string country, string city, string street, PostalCode postalCode,
         string? region, string? apartment, string? additionalInfo)
     {
         var errors = new ErrorList();
@@ -32,8 +32,8 @@ public class Address : ValueObject
         city = city?.Trim() ?? string.Empty;
         ValidateRequired(city, MaxCityLength, "address.city", nameof(city), errors);
 
-        building = building?.Trim() ?? string.Empty;
-        ValidateRequired(building, MaxBuildingLength, "address.building", nameof(building), errors);
+        street = street?.Trim() ?? string.Empty;
+        ValidateRequired(street, MaxStreetLength, "address.street", nameof(street), errors);
         
         region = NormalizeOptional(region);
         ValidateOptional(region, MaxRegionLength, "address.region", nameof(region), errors);
@@ -51,14 +51,14 @@ public class Address : ValueObject
             return Result.Failure<Address, IReadOnlyList<Error>>(errors.Items);
 
         return Result.Success<Address, IReadOnlyList<Error>>(
-            new Address(country, city, building, postalCode, region, apartment, additionalInfo));
+            new Address(country, city, street, postalCode, region, apartment, additionalInfo));
     }
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
         yield return Country;
         yield return City;
-        yield return Building;
+        yield return Street;
         yield return PostalCode;              
         yield return Region ?? string.Empty;
         yield return Apartment ?? string.Empty;
@@ -96,12 +96,12 @@ public class Address : ValueObject
     }
 
     private Address(
-        string country , string city , string bilding , PostalCode postalCode ,
+        string country , string city , string street , PostalCode postalCode ,
         string? region , string? apartment, string? additionalInfo)
     {
         Country = country;
         City = city;
-        Building = bilding;
+        Street = street;
         PostalCode = postalCode;
         Region = region;
         Apartment = apartment;

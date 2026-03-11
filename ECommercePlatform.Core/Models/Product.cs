@@ -8,7 +8,7 @@ namespace ECommercePlatform.Core.Models;
 
 public class Product
 {
-    public const int MaxProducNameLength = 20;
+    public const int MaxProductNameLength = 20;
     public const int MaxDescriptionLength = 1000;
     public const uint MaxWeightGramsValue = 5000;
     public static Dimensions MaxDimensionsMillimetersValues = new(length: 1200 , width: 600 , height: 600);
@@ -88,8 +88,8 @@ public class Product
             return;
         }
 
-        if (name.Length > MaxProducNameLength)
-            errors.Add(new Error(Code: "product.name.too_long", Message: $"Product name length can't exceed {MaxProducNameLength} characters", Field: nameof(name)));
+        if (name.Length > MaxProductNameLength)
+            errors.Add(new Error(Code: "product.name.too_long", Message: $"Product name length can't exceed {MaxProductNameLength} characters", Field: nameof(name)));
 
         const string pattern = @"^[a-zA-Z0-9._-]+$";
 

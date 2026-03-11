@@ -14,7 +14,7 @@ public static class AddressMappings
             {
                 Country = model.Country,
                 City = model.City,
-                Building = model.Building,
+                Street = model.Street,
                 PostalCode = model.PostalCode.Value,
                 Region = model.Region,
                 Apartment = model.Apartment,
@@ -33,7 +33,7 @@ public static class AddressMappings
         var addressResult = Address.Create(
             entity.Country,
             entity.City,
-            entity.Building,
+            entity.Street,
             postalCodeResult.Value,
             entity.Region,
             entity.Apartment,
