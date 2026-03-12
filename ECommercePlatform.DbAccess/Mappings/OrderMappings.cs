@@ -18,7 +18,7 @@ public static class OrderMappings
                 CreationTime = model.CreationTime,
                 Status = model.Status,
                 DeliveryInfoSnapshotEntity = model.DeliveryInfoSnapshot.ToEntity(),
-                ItemsSnapshotEntitys = model.ItemsSnapshots
+                ItemSnapshotEntities = model.ItemsSnapshots
                     .Select(x => x.ToEntity())
                     .ToList()
             };
@@ -30,7 +30,7 @@ public static class OrderMappings
 
         var deliverySnapshot = entity.DeliveryInfoSnapshotEntity.ToDomain();
 
-        var items = entity.ItemsSnapshotEntitys
+        var items = entity.ItemSnapshotEntities
             .Select(x => x.ToDomain())
             .ToArray();
 

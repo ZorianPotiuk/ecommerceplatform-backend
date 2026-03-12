@@ -1,6 +1,8 @@
 ﻿namespace ECommercePlatform.DbAccess.Entities.Main;
 public sealed class ItemSnapshotEntity
 {
+    public const string TableName = "ItemSnapshot";
+
     public Guid OrderId { get; set; }
     public Guid ProductId { get; set; }
     public string ProductName { get; set; } = null!;
