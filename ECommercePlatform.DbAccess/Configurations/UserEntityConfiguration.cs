@@ -12,10 +12,13 @@ internal class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
 {
     public void Configure(EntityTypeBuilder<UserEntity> builder)
     {
-        const string countryColumnName = "Country";
-        const string cityColumnName = "City";
-        const string streetColumnName = "Street";
-        const string postalCodeColumnName = "PostalCode";
+        const string countryColumnName = "DeliveryAddress_Country";
+        const string cityColumnName = "DeliveryAddress_City";
+        const string streetColumnName = "DeliveryAddress_Street";
+        const string postalCodeColumnName = "DeliveryAddress_PostalCode";
+        const string regionColumnName = "DeliveryAddress_Region";
+        const string apartmentColumnName = "DeliveryAddress_Apartment";
+        const string additionalInfoColumnName = "DeliveryAddress_AdditionalInfo";
         const string userRoleColumnName = "UserRole";
 
         builder.ToTable(UserEntity.TableName, tb =>
@@ -28,7 +31,10 @@ internal class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
                         ""{countryColumnName}"" IS NULL AND
                         ""{cityColumnName}"" IS NULL AND
                         ""{streetColumnName}"" IS NULL AND
-                        ""{postalCodeColumnName}"" IS NULL
+                        ""{postalCodeColumnName}"" IS NULL AND
+                        ""{regionColumnName}"" IS NULL AND
+                        ""{apartmentColumnName}"" IS NULL AND
+                        ""{additionalInfoColumnName}"" IS NULL
                     )
                     OR
                     (
@@ -90,15 +96,15 @@ internal class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
                           .IsRequired();
 
             ab.Property(a => a.Region)
-                          .HasColumnName("Region")
+                          .HasColumnName(regionColumnName)
                           .HasMaxLength(Address.MaxRegionLength);
 
             ab.Property(a => a.Apartment)
-                          .HasColumnName("Apartment")
+                          .HasColumnName(apartmentColumnName)
                           .HasMaxLength(Address.MaxApartmentLength);
 
             ab.Property(a => a.AdditionalInfo)
-                          .HasColumnName("AdditionalInfo")
+                          .HasColumnName(additionalInfoColumnName)
                           .HasMaxLength(Address.MaxAdditionalInfoLength);
 
         }

@@ -5,61 +5,54 @@ namespace ECommercePlatform.Core.ValueObjects;
 
 public class BookYear : ValueObject
 {
-    public const string BeforeCommonEraSufix = "BCE";
-    private const char Separator = '_';
+    public int Year { get; }
+    public bool IsBeforeCommonEra { get; }
 
-    public string Value { get; }
+    internal int SignedYear => IsBeforeCommonEra ? -Year : Year;
 
     public static Result<BookYear, Error> Create(int year, bool isBeforeCommonEra)
     {
-        if (year < 0)
-            Result.Failure<BookYear, Error>(new Error(Code: "book_year.negative", Message: "Year must be a non-negative number"));
+        if (year <= 0)
+            return Result.Failure<BookYear, Error>(
+                new Error("book_year.invalid", "Year must be greater than zero"));
 
-        if (year > DateTime.Now.Year)
-            Result.Failure<BookYear, Error>(new Error(Code: "book_year.in_future", Message: "Year can't be greater than the present year"));
+        if (!isBeforeCommonEra && year > DateTime.UtcNow.Year)
+            return Result.Failure<BookYear, Error>(
+                new Error("book_year.in_future", "Year can't be greater than the present year"));
 
-        var serializedYear = Serialize(year, isBeforeCommonEra);
+        return Result.Success<BookYear, Error>(new BookYear(year, isBeforeCommonEra));
+    }
 
-        var result = new BookYear(serializedYear);
+    internal static Result<BookYear, Error> CreateFromSignedYear(int signedYear)
+    {
+        if (signedYear == 0)
+            return Result.Failure<BookYear, Error>(
+                new Error("book_year.zero", "Year zero is not allowed"));
 
-        return Result.Success<BookYear, Error>(result);
+        var normalizedYear = NormalizeFromSignedYear(signedYear);
+
+        return Create(normalizedYear.year,normalizedYear.isBeforeCommonEra);
     }
 
     protected override IEnumerable<object> GetEqualityComponents()
     {
-        yield return Value;
+        yield return Year;
+        yield return IsBeforeCommonEra;
     }
 
-    public static (int Year, bool IsBeforeCommonEra) Deserialize(string serializedYear)
+    private static (int year, bool isBeforeCommonEra) NormalizeFromSignedYear(int signedYear) 
     {
-        var parts = serializedYear.Split(Separator);
-
-        if (parts.Length is < 1 or > 2) throw new FormatException($"{nameof(BookYear)} invalid format to {nameof(Deserialize)}");
-
-        var isBeforeCommonEra = false;
-
-        if (parts.Length == 2)
-        {
-            if (!string.Equals(parts[1], BeforeCommonEraSufix, StringComparison.OrdinalIgnoreCase))
-                throw new FormatException($"{nameof(BookYear)} invalid BCE suffix in {nameof(Deserialize)}");
-
-            isBeforeCommonEra = true;
-        }
-
-        return (int.Parse(parts[0]), isBeforeCommonEra);
+        return signedYear < 0
+            ? (-signedYear, true)
+            : (signedYear, false);
     }
 
-    private static string Serialize(int year, bool isBeforeCommonEra)
+    private BookYear(int year, bool isBeforeCommonEra)
     {
-        if (isBeforeCommonEra)
-        {
-            return $"{year}{Separator}{BeforeCommonEraSufix}";
-        }
-        else return year.ToString();
+        Year = year;
+        IsBeforeCommonEra = isBeforeCommonEra;
     }
 
-    private BookYear(string year)
-    {
-        Value = year;
-    }
+
 }
+

@@ -17,16 +17,16 @@ public static class BookMappings
             Id = model.Id,
             Author = model.Author,
             Language = model.Language,
-            PublicationYear = model.PublicationYear.Value,
+            PublicationYear = model.PublicationYear.SignedYear,
             Publisher = model.Publisher,
             Pages = model.Pages,
             PrimaryIsbn = model.PrimaryIsbn.Value,
             SecondaryIsbn = model.SecondaryIsbn?.Value,
             TranslationPublisher = model.TranslationPublisher,
             OriginalLanguage = model.OriginalLanguage,
-            CreationYear = model.CreationYear?.Value,
+            CreationYear = model.CreationYear?.SignedYear,
         };
-        var ganres = model.Genres
+        var genres = model.Genres
                 .Select(g => new BookGenreEntity
                 {
                     BookId = model.Id,
@@ -34,7 +34,7 @@ public static class BookMappings
                     BookEntity = bookEntity
                 })
                 .ToList();
-        bookEntity.GenresEntity = ganres;
+        bookEntity.GenresEntity = genres;
 
         return bookEntity;
     }
@@ -52,8 +52,9 @@ public static class BookMappings
         var publicationYear = CreateBookYearOrThrow(entity.PublicationYear);
 
         BookYear? creationYear = null;
-        if (entity.CreationYear is not null)
-            creationYear = CreateBookYearOrThrow(entity.CreationYear);
+
+        if (entity.CreationYear is int signedYear)
+            creationYear = CreateBookYearOrThrow(signedYear);
 
         var genres = entity.GenresEntity?
             .Select(x => x.Genre)
@@ -89,12 +90,9 @@ public static class BookMappings
         return result.Value;
     }
 
-    private static BookYear CreateBookYearOrThrow(string serializedYear)
+    private static BookYear CreateBookYearOrThrow(int signedYear)
     {
-
-        var deserializedBook = BookYear.Deserialize(serializedYear);
-
-        var result = BookYear.Create(deserializedBook.Year, deserializedBook.IsBeforeCommonEra);
+        var result = BookYear.CreateFromSignedYear(signedYear);
 
         if (result.IsFailure)
             throw new InvalidStoredValueException(nameof(BookYear), [result.Error]);
