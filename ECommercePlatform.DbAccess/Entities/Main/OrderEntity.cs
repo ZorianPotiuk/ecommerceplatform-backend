@@ -5,6 +5,8 @@ namespace ECommercePlatform.DbAccess.Entities.Main;
 
 public sealed class OrderEntity
 {
+    public const string TableName = "Orders";
+
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public decimal FinalPrice { get; set; }
