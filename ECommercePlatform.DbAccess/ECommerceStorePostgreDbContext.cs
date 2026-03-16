@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using ECommercePlatform.DbAccess.Entities.Main;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace ECommercePlatform.DbAccess;
@@ -7,24 +8,24 @@ public sealed class ECommerceStorePostgreDbContext : DbContext
 {
     private readonly IConfiguration _configuration;
 
-    public ECommerceStorePostgreDbContext(){}
+    internal DbSet<UserEntity> Users => Set<UserEntity>();
+    internal DbSet<OrderEntity> Orders => Set<OrderEntity>();
+    internal DbSet<ProductEntity> Products => Set<ProductEntity>();
+    internal DbSet<BookEntity> Books => Set<BookEntity>();
 
-    public ECommerceStorePostgreDbContext(DbContextOptions<ECommerceStorePostgreDbContext> options , IConfiguration configuration)
-        :base(options)
+    public ECommerceStorePostgreDbContext(IConfiguration configuration)
     {
         _configuration = configuration;
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        if (optionsBuilder.IsConfigured) return;
+        var configurationString = _configuration?.GetConnectionString("ECommerceStoreConnectionString");
 
-        var cs = _configuration?.GetConnectionString("EcomerceStore");
+        if (string.IsNullOrWhiteSpace(configurationString))
+            throw new InvalidOperationException("Connection string 'ECommerceStoreConnectionString' was not found.");
 
-        if (string.IsNullOrWhiteSpace(cs))
-            return;
-
-        optionsBuilder.UseNpgsql(cs);
+        optionsBuilder.UseNpgsql(configurationString);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

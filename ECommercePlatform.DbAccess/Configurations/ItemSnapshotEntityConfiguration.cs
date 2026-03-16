@@ -29,6 +29,7 @@ internal class ItemSnapshotEntityConfiguration : IEntityTypeConfiguration<ItemSn
 
         builder.Property(it => it.UnitPrice)
             .HasColumnName(UnitPriceColumnName)
+            .HasPrecision(18, 2)
             .IsRequired();
         
         builder.Property(it => it.Quantity)

@@ -71,6 +71,7 @@ internal class OrderEntityConfiguration : IEntityTypeConfiguration<OrderEntity>
 
         builder.Property(o => o.FinalPrice)
             .HasColumnName(finalPriceColumnName)
+            .HasPrecision(18, 2)
             .IsRequired();
 
         builder.Property(o => o.CreationTime)
@@ -108,6 +109,7 @@ internal class OrderEntityConfiguration : IEntityTypeConfiguration<OrderEntity>
 
             db.Property(d => d.DeliveryPrice)
                 .HasColumnName(deliveryPriceColumnName)
+                .HasPrecision(18, 2)
                 .IsRequired();
 
             db.Property(d => d.EstimatedDeliveryDateUtc)
