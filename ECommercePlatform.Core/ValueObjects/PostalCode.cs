@@ -20,10 +20,10 @@ public class PostalCode : ValueObject
         var normalizedCode = Normalize(rawCode);
 
         if (normalizedCode.Length != StandardPostalCodeLength)
-            Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters"));
+            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters"));
 
         if (!IsValidForm(normalizedCode))
-            Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format"));
+            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format"));
 
         var validFormPostalCode = new PostalCode(normalizedCode);
 

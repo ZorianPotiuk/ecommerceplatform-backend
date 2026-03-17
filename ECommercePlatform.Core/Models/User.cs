@@ -3,6 +3,7 @@ using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Results;
 using ECommercePlatform.Core.ValueObjects;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace ECommercePlatform.Core.Models;
 
@@ -26,13 +27,10 @@ public class User
     {
         var errors = new ErrorList();
 
-        name = name?.Trim() ?? string.Empty;
-        ValidateNamePart(name, errors);
+        ValidateNamePart(name,nameof(Name), errors);
 
-        surname = surname?.Trim() ?? string.Empty;
-        ValidateNamePart(surname, errors);
+        ValidateNamePart(surname, nameof(Surname), errors);
 
-        email = email?.Trim() ?? string.Empty;
         ValidateEmail(email, errors);
 
         if (id == Guid.Empty)
@@ -56,25 +54,29 @@ public class User
         return Result.Success<User, IReadOnlyList<Error>>(user);
     }
 
-    private static void ValidateNamePart(string namePart, ErrorList errors)
+    private static void ValidateNamePart(string namePart,string fieldName, ErrorList errors)
     {
+        namePart = namePart?.Trim() ?? string.Empty;
+
         if (string.IsNullOrWhiteSpace(namePart))
         {
-            errors.Add(new Error(Code: "user.name_part.empty", Message: "part is required", Field: nameof(namePart)));
+            errors.Add(new Error(Code: "user.name_part.empty", Message: $"{fieldName} part is required", Field: fieldName));
             return;
         }
 
         if (namePart.Length > MaxUserNamePartLength)
-            errors.Add(new Error(Code: "user.name_part.too_long", Message: $"part length can't exceed {MaxUserNamePartLength} characters", Field: nameof(namePart)));
+            errors.Add(new Error(Code: "user.name_part.too_long", Message: $"{fieldName} length can't exceed {MaxUserNamePartLength} characters", Field: fieldName));
 
         const string pattern = @"^[A-Za-z'-]+$";
 
         if (!Regex.IsMatch(namePart, pattern))
-            errors.Add(new Error(Code: "user.name_part.invalid_format", Message: "name can include only A-Z a-z letters and ' - symbols", Field: nameof(namePart)));
+            errors.Add(new Error(Code: "user.name_part.invalid_format", Message: $"{fieldName} can include only A-Z a-z letters and ' - symbols", Field: fieldName));
     }
 
     private static void ValidateEmail(string email, ErrorList errorList)
     {
+        email = email?.Trim() ?? string.Empty;
+
         if (string.IsNullOrWhiteSpace(email))
         {
             errorList.Add(new Error(Code: "user.email.empty", Message: "Email can't be empty", Field: nameof(email)));

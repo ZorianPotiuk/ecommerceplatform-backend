@@ -6,20 +6,20 @@ namespace ECommercePlatform.Core.ValueObjects;
 
 public class PhoneNumber : ValueObject
 {
-    public string Value {  get; }
+    public string Value { get; }
 
     public static Result<PhoneNumber, Error> Create(string rawNumber)
     {
 
         if (string.IsNullOrWhiteSpace(rawNumber))
             return Result.Failure<PhoneNumber, Error>(new Error(Code: "phone_number.empty", Message: "Phone number is required"));
-        
+
         var normalizedNumber = Normalize(rawNumber);
 
         const string PhonePattern = @"^\+[0-9]{8,15}$";
 
         if (!Regex.IsMatch(normalizedNumber, PhonePattern))
-            Result.Failure<PhoneNumber, Error>(new Error(Code: "phone_number.invalid_format",Message: "Phone number must match format +XXXXXXXX (8-15 digits)"));
+            return Result.Failure<PhoneNumber, Error>(new Error(Code: "phone_number.invalid_format", Message: "Phone number must match format +XXXXXXXX (8-15 digits)"));
 
         var validFormNumber = new PhoneNumber(normalizedNumber);
 
