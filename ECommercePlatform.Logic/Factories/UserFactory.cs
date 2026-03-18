@@ -42,7 +42,7 @@ public static class UserFactory
             name: userDto.Name,
             surname: userDto.Surname,
             email: userDto.Email,
-            passwordhash: userDto.Password,
+            passwordHash: userDto.Password,
             userRole: (Role)userDto.role,
             phoneNumber: phoneNumberResult.Value,
             deliveryAddress: address);

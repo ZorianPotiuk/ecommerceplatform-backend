@@ -22,7 +22,7 @@ public class User
 
 
     public static Result<User, IReadOnlyList<Error>> Create
-        (Guid id, string name, string surname, string email, string passwordhash,
+        (Guid id, string name, string surname, string email, string passwordHash,
         Role userRole, PhoneNumber phoneNumber, Address? deliveryAddress)
     {
         var errors = new ErrorList();
@@ -34,21 +34,21 @@ public class User
         ValidateEmail(email, errors);
 
         if (id == Guid.Empty)
-            errors.Add(new Error(Code: "user.id.empty", Message: "id is required "));
+            errors.Add(new Error(Code: "user.id.empty", Message: "id is required " , Field: nameof(Id)));
 
-        if (string.IsNullOrWhiteSpace(passwordhash))
-            errors.Add(new Error(Code: "user.password.empty", Message: "password is required"));
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            errors.Add(new Error(Code: "user.password.empty", Message: "password is required" , Field: nameof(PasswordHash)));
 
         if (!Enum.IsDefined(userRole))
-            errors.Add(new Error(Code: "user.role.non_existent_value", Message: "Non existent user role"));
+            errors.Add(new Error(Code: "user.role.non_existent_value", Message: "Non existent user role",Field: nameof(UserRole)));
 
         if (phoneNumber is null)
-            errors.Add(new Error(Code: "user.phone_number.empty", Message: "PhoneNumber is required", Field: nameof(phoneNumber)));
+            errors.Add(new Error(Code: "user.phone_number.empty", Message: "PhoneNumber is required", Field: nameof(UserPhoneNumber)));
         
         if (errors.Any)
             return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
 
-        var user = new User(id, name, surname, email, passwordhash, userRole, phoneNumber, deliveryAddress);
+        var user = new User(id, name, surname, email, passwordHash, userRole, phoneNumber, deliveryAddress);
 
 
         return Result.Success<User, IReadOnlyList<Error>>(user);

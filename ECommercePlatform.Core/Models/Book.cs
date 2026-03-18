@@ -114,7 +114,7 @@ public class Book
             }
 
             if (genre.Length > MaxGenreLength)
-                errors.Add(new Error("book.genres.too_long", $"genre '{genre}' length can't exceed {MaxGenreLength} characters", nameof(genres)));
+                errors.Add(new Error($"book.genres.item_{i}_too_long", $"genre '{genre}' length can't exceed {MaxGenreLength} characters", nameof(genres)));
         }
     }
 

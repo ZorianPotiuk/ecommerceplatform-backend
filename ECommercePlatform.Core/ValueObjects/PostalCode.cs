@@ -15,15 +15,21 @@ public class PostalCode : ValueObject
     {
 
         if (string.IsNullOrWhiteSpace(rawCode))
-            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.empty", Message: "Postal code is required"));
-        
+            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.empty", Message: "Postal code is required", Field: nameof(PostalCode)));
+
         var normalizedCode = Normalize(rawCode);
 
         if (normalizedCode.Length != StandardPostalCodeLength)
-            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_length", Message: $"Postal code length must be {StandardPostalCodeLength} characters"));
+            return Result.Failure<PostalCode, Error>(new Error(
+                Code: "postal_code.invalid_length",
+                Message: $"Postal code length must be {StandardPostalCodeLength} characters",
+                Field: nameof(PostalCode)));
 
         if (!IsValidForm(normalizedCode))
-            return Result.Failure<PostalCode, Error>(new Error(Code: "postal_code.invalid_format", Message: "Invalid postal code format"));
+            return Result.Failure<PostalCode, Error>(new Error(
+                Code: "postal_code.invalid_format",
+                Message: "Invalid postal code format",
+                Field: nameof(PostalCode)));
 
         var validFormPostalCode = new PostalCode(normalizedCode);
 
@@ -52,13 +58,13 @@ public class PostalCode : ValueObject
     private static bool IsValidForm(string code)
     {
         var separator = code[SeparetorIndex];
-        
+
         if (separator != '-')
             return false;
 
         const string pattern = @"^[0-9-]+$";
 
-        if (!Regex.IsMatch(code,pattern))
+        if (!Regex.IsMatch(code, pattern))
             return false;
 
         return true;

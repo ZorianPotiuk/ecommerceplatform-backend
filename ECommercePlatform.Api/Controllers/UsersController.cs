@@ -1,6 +1,7 @@
 ﻿using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Services.Users;
 using Microsoft.AspNetCore.Mvc;
+using ECommercePlatform.Api.Mappings;
 
 namespace ECommercePlatform.Api.Controllers;
 
@@ -16,10 +17,10 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<string>> CreateUser([FromBody] UserDto userRequest, CancellationToken ct)
+    public async Task<IActionResult> CreateUser([FromBody] UserDto userRequest, CancellationToken ct)
     {
         var result = await _userService.CreateUser(userRequest, ct);
 
-        return result;
+        return ApiResultMapper.ToActionResult(this,result);
     }
 }
