@@ -1,3 +1,4 @@
+using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
 using ECommercePlatform.DbAccess.Repositories;
@@ -16,9 +17,9 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
 
-builder.Services.AddScoped<IUserRepository,UserRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-builder.Services.AddScoped<IUserService,UserService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 
@@ -28,6 +29,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 

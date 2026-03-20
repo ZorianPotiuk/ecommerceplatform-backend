@@ -19,8 +19,16 @@ public class UsersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateUser([FromBody] UserDto userRequest, CancellationToken ct)
     {
-        var result = await _userService.CreateUser(userRequest, ct);
+        var result = await _userService.Create(userRequest, ct);
 
         return ApiResultMapper.ToActionResult(this,result);
     }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto request,CancellationToken ct)
+    {
+        var result = await _userService.Login(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this,result);   
+    } 
 }

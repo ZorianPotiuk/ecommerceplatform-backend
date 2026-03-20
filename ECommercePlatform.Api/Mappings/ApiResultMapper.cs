@@ -7,7 +7,7 @@ namespace ECommercePlatform.Api.Mappings;
 
 public static class ApiResultMapper
 {
-    public static IActionResult ToActionResult<T>(ControllerBase controller,ApplicationResultDto<T> result)
+    public static IActionResult ToActionResult<T>(ControllerBase controller, ApplicationResultDto<T> result)
     {
         var statusCode = StatusCodeMapper.ToStatusCode(result.Status);
 
@@ -18,7 +18,7 @@ public static class ApiResultMapper
                 return controller.StatusCode(statusCode);
             }
 
-            return controller.StatusCode(statusCode,new SuccessResponse<T>(result.Value));
+            return controller.StatusCode(statusCode, new SuccessResponse<T>(result.Value));
         }
 
         return controller.StatusCode(statusCode, new ErrorResponse(result.Errors ?? []));

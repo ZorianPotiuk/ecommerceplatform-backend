@@ -18,32 +18,45 @@ public class UserService : IUserService
         _logger = logger;
     }
 
-    public async Task<ApplicationResultDto<Guid>> CreateUser(UserDto userRequest, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> Create(UserDto userRequest, CancellationToken ct)
     {
+        var user = await _userRepository.GetByEmailAsync(userRequest.Email, ct);
+
+        if (user is not null)
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary("email", "User with this email already exists"));
+
         var userResult = UserFactory.Create(userRequest);
 
         if (userResult.IsFailure)
         {
             _logger.LogWarning("User creation failed due to validation errors.");
 
-            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(userResult.Error));
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(userResult.Error));
         }
 
-        try
+        await _userRepository.AddAsync(userResult.Value, ct);
+
+        _logger.LogInformation($"User {userResult.Value.Id} successful created");
+
+        return ApplicationResultDto<Guid>.Success(userResult.Value.Id, ResultStatus.SuccessCreated);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> Login(LoginDto request, CancellationToken ct)
+    {
+        var user = await _userRepository.GetByEmailAsync(request.Email, ct);
+
+        if (user?.PasswordHash == request.Password)
         {
-            await _userRepository.AddAsync(userResult.Value, ct);
-
-            _logger.LogInformation($"User  {userResult.Value.Id} successeful created");
-
-            return ApplicationResultDto<Guid>.Success(userResult.Value.Id, ResultStatus.SuccessCreated);
+            _logger.LogInformation($"User {user.Id} login successful");
+            return ApplicationResultDto<Guid>.Success(user.Id, ResultStatus.SuccessOk);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogCritical(ex, "Unexpected error occurred while creating user.");
-
-            return ApplicationResultDto<Guid>.Failure(
-            ResultStatus.ServerError,
-            ErrorResponseHelper.ToDictionary("general", "Something went wrong. Please try again later."));
+            _logger.LogWarning($"failed login with email {request.Email}.");
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.Unauthorized,
+                ErrorResponseHelper.ToDictionary("general", "Invalid credentials"));
         }
     }
 }

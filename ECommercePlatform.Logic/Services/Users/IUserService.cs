@@ -1,9 +1,9 @@
-﻿using ECommercePlatform.Logic.Dtos;
+using ECommercePlatform.Logic.Dtos;
 
-namespace ECommercePlatform.Logic.Services.Users
+namespace ECommercePlatform.Logic.Services.Users;
+
+public interface IUserService
 {
-    public interface IUserService
-    {
-        Task<ApplicationResultDto<Guid>> CreateUser(UserDto userRequest, CancellationToken ct);
-    }
+    Task<ApplicationResultDto<Guid>> Create(UserDto userRequest, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> Login(LoginDto request, CancellationToken ct);
 }

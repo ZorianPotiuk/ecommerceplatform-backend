@@ -6,6 +6,10 @@
 #Custom ignores 
 *.env
 
+#idea
+
+.idea/
+
 # User-specific files
 *.rsuser
 *.suo

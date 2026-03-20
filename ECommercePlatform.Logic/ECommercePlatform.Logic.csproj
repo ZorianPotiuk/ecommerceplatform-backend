@@ -15,8 +15,4 @@
     <ProjectReference Include="..\ECommercePlatform.DbAccess\ECommercePlatform.DbAccess.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Services\Users\DtoMappers\" />
-  </ItemGroup>
-
 </Project>
