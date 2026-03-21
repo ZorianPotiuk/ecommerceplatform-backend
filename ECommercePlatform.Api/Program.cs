@@ -2,6 +2,7 @@ using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
 using ECommercePlatform.DbAccess.Repositories;
+using ECommercePlatform.Logic.Services.Products;
 using ECommercePlatform.Logic.Services.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +20,11 @@ builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
 builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
 

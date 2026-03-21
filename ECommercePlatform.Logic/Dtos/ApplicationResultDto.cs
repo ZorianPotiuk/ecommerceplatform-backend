@@ -17,11 +17,18 @@ public sealed class ApplicationResultDto<T>
         Errors = errors;
     }
 
-    public static ApplicationResultDto<T> Success(T? value, ResultStatus status) =>
+    public static ApplicationResultDto<T> Success(T value, ResultStatus status) =>
         new(true, value, status, null);
-
+    
+    public static ApplicationResultDto<T> SuccessNoContent() =>
+        new(true, default, ResultStatus.SuccessNoContent, null);
+    
     public static ApplicationResultDto<T> Failure(
         ResultStatus status,
         Dictionary<string, List<string>> errors) =>
         new(false, default, status, errors);
+    
+    public static ApplicationResultDto<T> FailureNoContent(
+        ResultStatus status) =>
+        new(false, default, status, null);
 }

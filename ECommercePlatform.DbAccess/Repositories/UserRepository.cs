@@ -29,9 +29,7 @@ public class UserRepository : IUserRepository
             .AsNoTracking()
             .SingleOrDefaultAsync(u => u.Email == email, ct);
 
-        if (userEntity is { } us)
-            return us.ToDomain();
-        else return null;
+        return userEntity?.ToDomain();
     }
 
 }
