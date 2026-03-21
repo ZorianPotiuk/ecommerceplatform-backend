@@ -9,15 +9,15 @@ namespace ECommercePlatform.Logic.Factories;
 
 public static class UserFactory
 {
-    public static Result<User, IReadOnlyList<Error>> Create(UserDto userDto)
+    public static Result<User, IReadOnlyList<Error>> Create(UserCreateDto userCreateDto)
     {
         var errors = new ErrorList();
 
         Address? address = null;
 
-        if (userDto.AddressDto is not null)
+        if (userCreateDto.AddressDto is not null)
         {
-            var addressResult = AddressFactory.Create(userDto.AddressDto);
+            var addressResult = AddressFactory.Create(userCreateDto.AddressDto);
 
             if (addressResult.IsFailure)
             {
@@ -29,7 +29,7 @@ public static class UserFactory
             }
         }
 
-        var phoneNumberResult = PhoneNumber.Create(userDto.PhoneNumber);
+        var phoneNumberResult = PhoneNumber.Create(userCreateDto.PhoneNumber);
 
         if (phoneNumberResult.IsFailure)
             errors.Add(phoneNumberResult.Error);
@@ -39,11 +39,11 @@ public static class UserFactory
 
         return User.Create(
             id: Guid.NewGuid(),
-            name: userDto.Name,
-            surname: userDto.Surname,
-            email: userDto.Email,
-            passwordHash: userDto.Password,
-            userRole: (Role)userDto.role,
+            name: userCreateDto.Name,
+            surname: userCreateDto.Surname,
+            email: userCreateDto.Email,
+            passwordHash: userCreateDto.Password,
+            userRole: (Role)userCreateDto.Role,
             phoneNumber: phoneNumberResult.Value,
             deliveryAddress: address);
     }

@@ -17,9 +17,9 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateUser([FromBody] UserDto userRequest, CancellationToken ct)
+    public async Task<IActionResult> CreateUser([FromBody] UserCreateDto userCreateRequest, CancellationToken ct)
     {
-        var result = await _userService.Create(userRequest, ct);
+        var result = await _userService.Create(userCreateRequest, ct);
 
         return ApiResultMapper.ToActionResult(this,result);
     }
@@ -31,4 +31,11 @@ public class UsersController : ControllerBase
         
         return ApiResultMapper.ToActionResult(this,result);   
     } 
+    [HttpPost("signup")]
+    public async Task<IActionResult> SignUp([FromBody] SignUpDto signUpDto, CancellationToken ct)
+    {
+        var result = await _userService.SignUp(signUpDto, ct);
+
+        return ApiResultMapper.ToActionResult(this,result);
+    }
 }

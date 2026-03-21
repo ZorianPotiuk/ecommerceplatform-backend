@@ -1,4 +1,5 @@
-﻿using ECommercePlatform.Core.Interfaces;
+﻿using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
@@ -18,15 +19,15 @@ public class UserService : IUserService
         _logger = logger;
     }
 
-    public async Task<ApplicationResultDto<Guid>> Create(UserDto userRequest, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> Create(UserCreateDto userCreateRequest, CancellationToken ct)
     {
-        var user = await _userRepository.GetByEmailAsync(userRequest.Email, ct);
+        var user = await _userRepository.GetByEmailAsync(userCreateRequest.Email, ct);
 
         if (user is not null)
             return ApplicationResultDto<Guid>.Failure(ResultStatus.Conflict,
                 ErrorResponseHelper.ToDictionary("email", "User with this email already exists"));
 
-        var userResult = UserFactory.Create(userRequest);
+        var userResult = UserFactory.Create(userCreateRequest);
 
         if (userResult.IsFailure)
         {
@@ -59,4 +60,19 @@ public class UserService : IUserService
                 ErrorResponseHelper.ToDictionary("general", "Invalid credentials"));
         }
     }
+
+    public async Task<ApplicationResultDto<Guid>> SignUp(SignUpDto signUpDto, CancellationToken ct)
+    {
+        var userCreate = new UserCreateDto(
+            signUpDto.Name,
+            signUpDto.Surname,
+            signUpDto.Email,
+            signUpDto.Password,
+            (int)Role.Customer,
+            signUpDto.PhoneNumber,
+            signUpDto.AddressDto);
+        
+        return await Create(userCreate, ct);
+    }
+
 }
