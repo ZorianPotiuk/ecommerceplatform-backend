@@ -1,5 +1,8 @@
-﻿using ECommercePlatform.Core.Interfaces;
+﻿using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Filters;
+using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
+using ECommercePlatform.DbAccess.Extensions;
 using ECommercePlatform.DbAccess.Mappings;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +25,15 @@ public class UserRepository : IUserRepository
 
         await _context.SaveChangesAsync(ct);
     }
+    
+    public async Task<List<User>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var products = await _context.Users
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        return products.Select(p => p.ToDomain()).ToList();
+    }
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
@@ -30,6 +42,65 @@ public class UserRepository : IUserRepository
             .SingleOrDefaultAsync(u => u.Email == email, ct);
 
         return userEntity?.ToDomain();
+    }
+    
+    public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        var userEntity = await _context.Users
+            .AsNoTracking()
+            .SingleOrDefaultAsync(u => u.Id == id, ct);
+
+        return userEntity?.ToDomain();
+    }
+    
+    public async Task<List<User>> GetByFiltersAsync(UserFilters filters,CancellationToken ct = default)
+    {
+        var userEntities = await _context.Users
+            .AsNoTracking()
+            .ApplyFilters(filters)
+            .ToListAsync(ct);
+
+        return userEntities.Select(p => p.ToDomain()).ToList();
+    }
+    
+
+    public async Task UpdateAsync(User user, CancellationToken ct = default)
+    {
+        var userEntity = user.ToEntity();
+        
+        await _context.Users
+            .Where(u => u.Id == userEntity.Id)
+            .ExecuteUpdateAsync(u => u 
+                .SetProperty(p => p.Name , userEntity.Name )
+                .SetProperty(p => p.Surname , userEntity.Surname )
+                .SetProperty(p => p.Email , userEntity.Email )
+                .SetProperty(p => p.PhoneNumber , userEntity.PhoneNumber )
+                .SetProperty(p => p.DeliveryAddressEntity , userEntity.DeliveryAddressEntity ) , 
+                ct);
+    }
+    
+    public async Task UpdatePasswordAsync(Guid userId , string newHashPassword, CancellationToken ct = default)
+    {
+        await _context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u =>
+                u.SetProperty(p => p.PasswordHash, newHashPassword), ct);
+    }
+
+    public async Task CloseAsync(Guid userId, CancellationToken ct = default)
+    {
+        await _context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u =>
+                u.SetProperty(p => p.UserRole , Role.InActive), ct);
+    }
+    
+    public async Task OpenAsync(Guid userId, CancellationToken ct = default)
+    {
+        await _context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u =>
+                u.SetProperty(p => p.UserRole , Role.Customer), ct);
     }
 
 }

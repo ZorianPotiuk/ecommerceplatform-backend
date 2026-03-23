@@ -1,9 +1,13 @@
-﻿using ECommercePlatform.Core.Enums;
+﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
+using ECommercePlatform.Core.Models;
+using ECommercePlatform.Core.Results;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
 using ECommercePlatform.Logic.Helper;
+using ECommercePlatform.Logic.Mappers;
 using Microsoft.Extensions.Logging;
 
 namespace ECommercePlatform.Logic.Services.Users;
@@ -44,7 +48,7 @@ public class UserService : IUserService
         return ApplicationResultDto<Guid>.Success(userResult.Value.Id, ResultStatus.SuccessCreated);
     }
 
-    public async Task<ApplicationResultDto<Guid>> Login(LoginDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> SignIn(LoginDto request, CancellationToken ct)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, ct);
 
@@ -71,8 +75,128 @@ public class UserService : IUserService
             (int)Role.Customer,
             signUpDto.PhoneNumber,
             signUpDto.AddressDto);
-        
-        return await Create(userCreate, ct);
+
+        var result = await Create(userCreate, ct);
+
+        return result.IsSuccess ?
+            ApplicationResultDto<Guid>.SuccessNoContent() : result ;
+
     }
 
+    public async Task<ApplicationResultDto<List<User>>> GetUsers(CancellationToken ct)
+    {
+        var users = await _userRepository.GetAllAsync(ct);
+        
+        _logger.LogInformation("get all users");
+        
+        return users.Count == 0 ?
+            ApplicationResultDto<List<User>>.SuccessNoContent() :
+            ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> CloserUser(Guid userId, CancellationToken ct)
+    {
+        await _userRepository.CloseAsync(userId, ct);
+        
+        _logger.LogInformation($"user {userId} closed");
+        
+        return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+    }
+    
+    public async Task<ApplicationResultDto<Guid>> OpenUser(Guid userId, CancellationToken ct)
+    {
+        await _userRepository.OpenAsync(userId, ct);
+        
+        _logger.LogInformation($"user {userId} opened");
+        
+        return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+    }
+    
+    public async Task<ApplicationResultDto<Guid>> ChangeUserPassword(Guid userId, string password, CancellationToken ct)
+    {
+        await _userRepository.UpdatePasswordAsync(userId, password, ct);
+        
+        _logger.LogInformation($"user {userId} password changed");
+        
+        return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+    }
+    
+    public async Task<ApplicationResultDto<List<User>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct)
+    {
+        var validResult = ValidateFilters(request);
+        if (validResult.Any)
+            return ApplicationResultDto<List<User>>
+                .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(validResult.Items));
+        
+        var filters = UsersFiltersMapping.ToFilters(request);
+        
+        var users = await _userRepository.GetByFiltersAsync(filters, ct);
+        
+        _logger.LogInformation("Retrieved {UsersCount} users with filters.", users.Count);
+        
+        return users.Count == 0 ?
+            ApplicationResultDto<List<User>>.SuccessNoContent() :
+            ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> UpdateUser( UserUpdateDto userUpdateDto, CancellationToken ct)
+    {
+        var userToUpdate = await _userRepository.GetByIdAsync(userUpdateDto.UserId , ct);
+
+         _logger.LogInformation($"try get user {userUpdateDto.UserId} ");
+
+         if (userToUpdate is null)
+             return ApplicationResultDto<Guid>
+             .Failure(ResultStatus.ValidationError, 
+                 ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "User to update cannot be null."));
+         
+         var userToUpdateResult = UserFactory.BuildUpdated(userToUpdate, userUpdateDto);
+
+         if (userToUpdateResult.IsFailure)
+         {
+             _logger.LogWarning("User update failed due to validation errors.");
+             return ApplicationResultDto<Guid>
+                 .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(userToUpdateResult.Error));
+         }
+
+         await _userRepository.UpdateAsync(userToUpdateResult.Value, ct);
+         
+         _logger.LogInformation($"user {userToUpdateResult.Value.Id} successful updated");
+         
+        return ApplicationResultDto<Guid>.Success(userToUpdateResult.Value.Id, ResultStatus.SuccessOk);
+    }
+    
+    private ErrorList ValidateFilters(UsersFiltersDto filtersDto)
+    {
+        var errors = new ErrorList();
+
+        if (filtersDto is null)
+        {
+            errors.Add(new Error("UsersFilters.Null", "Filters dto is null."));
+            return errors;
+        }
+
+        ValidateString(filtersDto.Name, "UsersFilters.Name.Invalid", "Name cannot be empty.", errors);
+        ValidateString(filtersDto.Surname, "UsersFilters.Surname.Invalid", "Surname cannot be empty.", errors);
+        ValidateString(filtersDto.PhoneNumber, "UsersFilters.Phone.Invalid", "Phone number cannot be empty.", errors);
+        ValidateString(filtersDto.Country, "UsersFilters.Country.Invalid", "Country cannot be empty.", errors);
+        ValidateString(filtersDto.City, "UsersFilters.City.Invalid", "City cannot be empty.", errors);
+        ValidateString(filtersDto.Street, "UsersFilters.Street.Invalid", "Street cannot be empty.", errors);
+        ValidateString(filtersDto.PostalCode, "UsersFilters.PostalCode.Invalid", "Postal code cannot be empty.", errors);
+        ValidateString(filtersDto.Region, "UsersFilters.Region.Invalid", "Region cannot be empty.", errors);
+        ValidateString(filtersDto.Apartment, "UsersFilters.Apartment.Invalid", "Apartment cannot be empty.", errors);
+
+        if (filtersDto.UserRole.HasValue && !Enum.IsDefined(typeof(Role), filtersDto.UserRole.Value))
+            errors.Add(new Error("UsersFilters.Role.Invalid", "Invalid user role."));
+
+        return errors;
+    }
+    
+    private static void ValidateString( string? value, string code, string message, ErrorList errors)
+    {
+        if (value is not null && string.IsNullOrWhiteSpace(value))
+        {
+            errors.Add(new Error(code, message));
+        }
+    }
 }

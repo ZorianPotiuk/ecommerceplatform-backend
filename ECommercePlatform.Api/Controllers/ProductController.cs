@@ -26,7 +26,7 @@ public class ProductsController : ControllerBase
 
     [HttpGet("{id:guid}")]
 
-    public async Task<IActionResult> GetById([FromRoute]Guid id,CancellationToken ct)
+    public async Task<IActionResult> GetById(Guid id,CancellationToken ct)
     {
         var result = await _productService.GetById(id, ct);
         

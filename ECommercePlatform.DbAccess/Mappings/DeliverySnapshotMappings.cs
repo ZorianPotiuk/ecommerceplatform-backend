@@ -15,7 +15,7 @@ public static class DeliverySnapshotMappings
                 DeliveryMethod = model.DeliveryMethod,
                 RecipientName = model.RecipientName,
                 RecipientPhoneNumber = model.RecipientPhoneNumber.Value,
-                DeliveryPrice = model.DeveryPrice,
+                DeliveryPrice = model.DeliveryPrice,
                 EstimatedDeliveryDateUtc = model.EstimatedDeliveryDateUtc,
                 AddressEntity = model.Address?.ToEntity(),
                 PickupPointCode = model.PickupPointCode?.Value
