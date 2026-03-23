@@ -41,17 +41,17 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("close")]
-    public async Task<IActionResult> Close([FromBody] Guid userId,CancellationToken ct)
+    public async Task<IActionResult> Close([FromBody] UserIdDto request,CancellationToken ct)
     {
-        var result = await _userService.CloserUser(userId, ct);
+        var result = await _userService.CloserUser(request, ct);
         
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
     [HttpPost("open")]
-    public async Task<IActionResult> Open([FromBody] Guid userId,CancellationToken ct)
+    public async Task<IActionResult> Open([FromBody] UserIdDto request,CancellationToken ct)
     {
-        var result = await _userService.OpenUser(userId, ct);
+        var result = await _userService.OpenUser(request, ct);
         
         return ApiResultMapper.ToActionResult(this,result);   
     } 

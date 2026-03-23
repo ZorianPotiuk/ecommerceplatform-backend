@@ -94,22 +94,38 @@ public class UserService : IUserService
             ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> CloserUser(Guid userId, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> CloserUser(UserIdDto request, CancellationToken ct)
     {
-        await _userRepository.CloseAsync(userId, ct);
+        var isClosed = await _userRepository.CloseAsync(request.UserId, ct);
         
-        _logger.LogInformation($"user {userId} closed");
-        
-        return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+        if (isClosed)
+        {
+            _logger.LogInformation($"user {request.UserId} closed");
+            return ApplicationResultDto<Guid>.Success(request.UserId, ResultStatus.SuccessOk);
+        }
+        else
+        {
+            _logger.LogWarning($"problem with closing user {request.UserId}");
+            var error = ErrorResponseHelper.ToDictionary("user.close", "user id is invalid");
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
+        }
     }
     
-    public async Task<ApplicationResultDto<Guid>> OpenUser(Guid userId, CancellationToken ct)
-    {
-        await _userRepository.OpenAsync(userId, ct);
+    public async Task<ApplicationResultDto<Guid>> OpenUser(UserIdDto request, CancellationToken ct)
+    { 
+        var isOpen = await _userRepository.OpenAsync(request.UserId, ct);
         
-        _logger.LogInformation($"user {userId} opened");
-        
-        return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+        if (isOpen)
+        {
+            _logger.LogInformation($"user {request.UserId} open");
+            return ApplicationResultDto<Guid>.Success(request.UserId, ResultStatus.SuccessOk);
+        }
+        else
+        {
+            _logger.LogWarning($"problem with opening user {request.UserId}");
+            var error = ErrorResponseHelper.ToDictionary("user.open", "user id is invalid");
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
+        }
     }
     
     public async Task<ApplicationResultDto<Guid>> ChangeUserPassword(Guid userId, string password, CancellationToken ct)

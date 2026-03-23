@@ -87,20 +87,24 @@ public class UserRepository : IUserRepository
                 u.SetProperty(p => p.PasswordHash, newHashPassword), ct);
     }
 
-    public async Task CloseAsync(Guid userId, CancellationToken ct = default)
+    public async Task<bool> CloseAsync(Guid userId, CancellationToken ct = default)
     {
-        await _context.Users
+        var affectedRows = await _context.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(u =>
-                u.SetProperty(p => p.UserRole , Role.InActive), ct);
+                u.SetProperty(p => p.UserRole, Role.InActive), ct);
+
+        return affectedRows > 0;
     }
     
-    public async Task OpenAsync(Guid userId, CancellationToken ct = default)
+    public async Task<bool> OpenAsync(Guid userId , CancellationToken ct = default)
     {
-        await _context.Users
+        var affectedRows = await _context.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(u =>
-                u.SetProperty(p => p.UserRole , Role.Customer), ct);
+                u.SetProperty(p => p.UserRole, Role.Customer), ct);
+
+        return affectedRows > 0;
     }
 
 }

@@ -1,4 +1,5 @@
-﻿using ECommercePlatform.Core.Filters;
+﻿using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Filters;
 using ECommercePlatform.Core.Models;
 
 namespace ECommercePlatform.Core.Interfaces
@@ -12,7 +13,7 @@ namespace ECommercePlatform.Core.Interfaces
         Task<List<User>> GetByFiltersAsync(UserFilters filters, CancellationToken ct = default);
         Task UpdateAsync(User user, CancellationToken ct = default);
         Task UpdatePasswordAsync(Guid userId, string newHashPassword, CancellationToken ct = default);
-        Task CloseAsync(Guid userId, CancellationToken ct = default);
-        Task OpenAsync(Guid userId, CancellationToken ct = default);
+        Task<bool> CloseAsync(Guid userId, CancellationToken ct = default);
+        Task<bool> OpenAsync(Guid userId , CancellationToken ct = default);
     }
 }

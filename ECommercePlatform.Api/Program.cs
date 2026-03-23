@@ -1,3 +1,4 @@
+using ECommercePlatform.Api.Extensions;
 using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
@@ -8,7 +9,7 @@ using ECommercePlatform.Logic.Services.Users;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddCustomInvalidModelStateResponse();
 
 builder.Services.AddEndpointsApiExplorer();
 
