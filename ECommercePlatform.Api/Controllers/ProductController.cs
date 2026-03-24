@@ -34,7 +34,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(ProductDto productRequest, CancellationToken ct)
+    public async Task<IActionResult> Create([FromForm]ProductDto productRequest, CancellationToken ct)
     {
         var result = await _productService.Create(productRequest, ct);
         

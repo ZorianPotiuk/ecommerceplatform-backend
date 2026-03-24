@@ -3,6 +3,7 @@ using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
 using ECommercePlatform.DbAccess.Repositories;
+using ECommercePlatform.Infrastructure.Services.Images;
 using ECommercePlatform.Logic.Services.Products;
 using ECommercePlatform.Logic.Services.Users;
 
@@ -27,6 +28,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IProductService, ProductService>();
 
+builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -35,6 +38,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseStaticFiles();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 

@@ -20,7 +20,7 @@ public class Product
     public decimal Price { get; }
     public uint WeightGrams { get; }
     public Dimensions DimensionsMillimeters { get; }
-    public string? ImageUrl { get; }
+    public string? ImageUrl { get; private set;}
 
     public static Result<Product, IReadOnlyList<Error>> Create(
       Guid id, string name, string description, int stocks,
@@ -58,6 +58,14 @@ public class Product
         return Result.Success<Product, IReadOnlyList<Error>>(product);
     }
 
+    public bool AddImageUrl(string imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl))
+            return false;
+        ImageUrl = imageUrl;
+        return true;
+    }
+    
     private static void ValidateDimensions(Dimensions dimensions, ErrorList errors)
     {
         if (Dimensions.HasAnyZero(dimensions))

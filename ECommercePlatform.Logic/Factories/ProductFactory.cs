@@ -25,7 +25,7 @@ public static class ProductFactory
             price: productDto.Price,
             weightGrams: (uint)productDto.Weight,
             dimensions: dimensions,
-            imageUrl: productDto.ImageUrl
+            imageUrl: null
         );
 
         return product;
