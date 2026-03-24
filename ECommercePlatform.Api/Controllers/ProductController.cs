@@ -56,4 +56,44 @@ public class ProductsController : ControllerBase
         
         return ApiResultMapper.ToActionResult(this, result);
     }
+    
+    [HttpPatch]
+    public async Task<IActionResult> Update([FromBody]ProductUpdateDto request, CancellationToken ct)
+    {
+        var result = await _productService.UpdateAsync(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
+    
+    [HttpPatch("stocks")]
+    public async Task<IActionResult> UpdateStocks([FromBody]ProductUpdateStocksDto request, CancellationToken ct)
+    {
+        var result = await _productService.UpdateStocksAsync(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    
+    }
+    
+    [HttpPatch("image")]
+    public async Task<IActionResult> UpdateImage([FromForm]ProductUpdateImageDto request, CancellationToken ct)
+    {
+        var result = await _productService.UpdateImageAsync(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
+    [HttpDelete]
+    public async Task<IActionResult> Delete([FromBody] IdDto request, CancellationToken ct)
+    {
+        var result = await _productService.DeleteAsync(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
+    
+    [HttpDelete("image")]
+    public async Task<IActionResult> DeleteImage([FromBody] IdDto request, CancellationToken ct)
+    {
+        var result = await _productService.DeleteImageAsync(request,ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
 }

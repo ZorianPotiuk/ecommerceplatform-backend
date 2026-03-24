@@ -159,12 +159,12 @@ public class UserService : IUserService
     {
         var userToUpdate = await _userRepository.GetByIdAsync(userUpdateDto.UserId , ct);
 
-         _logger.LogInformation($"try get user {userUpdateDto.UserId} ");
+         _logger.LogInformation("try get user {UserId}",userUpdateDto.UserId);
 
          if (userToUpdate is null)
              return ApplicationResultDto<Guid>
-             .Failure(ResultStatus.ValidationError, 
-                 ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "User to update cannot be null."));
+             .Failure(ResultStatus.NotFound, 
+                 ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "not fount user with this id."));
          
          var userToUpdateResult = UserFactory.BuildUpdated(userToUpdate, userUpdateDto);
 
@@ -177,7 +177,7 @@ public class UserService : IUserService
 
          await _userRepository.UpdateAsync(userToUpdateResult.Value, ct);
          
-         _logger.LogInformation($"user {userToUpdateResult.Value.Id} successful updated");
+         _logger.LogInformation("user {userId} successful updated",userToUpdateResult.Value.Id);
          
         return ApplicationResultDto<Guid>.Success(userToUpdateResult.Value.Id, ResultStatus.SuccessOk);
     }

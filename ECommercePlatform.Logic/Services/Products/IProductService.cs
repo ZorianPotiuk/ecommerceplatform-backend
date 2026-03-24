@@ -14,4 +14,14 @@ public interface IProductService
     Task<ApplicationResultDto<List<Product>>> GetAllByFilters(ProductFiltersDto request, CancellationToken ct);
 
     Task<ApplicationResultDto<List<Product>>> GetByName(NameDto request, CancellationToken ct);
+    
+    Task<ApplicationResultDto<Guid>> UpdateAsync(ProductUpdateDto productUpdateDto, CancellationToken ct);
+    
+    Task<ApplicationResultDto<Guid>> UpdateStocksAsync(ProductUpdateStocksDto dto, CancellationToken ct);
+
+    Task<ApplicationResultDto<Guid>> DeleteImageAsync(IdDto dto, CancellationToken ct);
+
+    Task<ApplicationResultDto<Guid>> UpdateImageAsync(ProductUpdateImageDto dto, CancellationToken ct);
+    
+    Task<ApplicationResultDto<Guid>> DeleteAsync(IdDto dto, CancellationToken ct);
 }
