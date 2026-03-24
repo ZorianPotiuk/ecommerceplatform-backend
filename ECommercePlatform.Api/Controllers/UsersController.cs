@@ -41,7 +41,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("close")]
-    public async Task<IActionResult> Close([FromBody] UserIdDto request,CancellationToken ct)
+    public async Task<IActionResult> Close([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.CloserUser(request, ct);
         
@@ -49,7 +49,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("open")]
-    public async Task<IActionResult> Open([FromBody] UserIdDto request,CancellationToken ct)
+    public async Task<IActionResult> Open([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.OpenUser(request, ct);
         

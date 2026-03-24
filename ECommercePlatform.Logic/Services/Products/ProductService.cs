@@ -1,10 +1,13 @@
 using ECommercePlatform.Core.Enums;
+using ECommercePlatform.Core.Filters;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
+using ECommercePlatform.Core.Results;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
 using ECommercePlatform.Logic.Helper;
+using ECommercePlatform.Logic.Mappers;
 using Microsoft.Extensions.Logging;
 
 namespace ECommercePlatform.Logic.Services.Products;
@@ -22,7 +25,7 @@ public class ProductService : IProductService
         _imageStorageService = imageStorageService;
     }
 
-    public async Task<ApplicationResultDto<List<Product>>> Get(CancellationToken ct)
+    public async Task<ApplicationResultDto<List<Product>>> GetAll(CancellationToken ct)
     {
         var products = await _productRepository.GetAllAsync(ct);
         
@@ -107,6 +110,49 @@ public class ProductService : IProductService
        return product is null ? 
            ApplicationResultDto<Product>.FailureNoContent(ResultStatus.NotFound) : 
            ApplicationResultDto<Product>.Success(product,ResultStatus.SuccessOk);
+    }
+    
+    public async Task<ApplicationResultDto<List<Product>>> GetAllByFilters( ProductFiltersDto request,CancellationToken ct)
+    {
+        var validResult = ValidateFilters(request);
+        if (validResult.Any)
+            return ApplicationResultDto<List<Product>>
+                .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(validResult.Items));
+
+        var filters = ProductFiltersMapping.ToFilters(request);
+        
+        var products = await _productRepository.GetAllByFiltersAsync(filters,ct);
+        
+        _logger.LogInformation("get all products");
+        return products.Count == 0 ?
+            ApplicationResultDto<List<Product>>.SuccessNoContent() :
+            ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<List<Product>>> GetByName(NameDto request, CancellationToken ct)
+    {
+        var products = await _productRepository.GetAllByNameAsync(request.Name, ct);
+        
+        _logger.LogInformation("get all products");
+        return products.Count == 0 ?
+            ApplicationResultDto<List<Product>>.SuccessNoContent() :
+            ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
+    }
+    
+    private ErrorList ValidateFilters(ProductFiltersDto filtersDto)
+    {
+        var errors = new ErrorList();
+        
+        if (filtersDto.MinPrice <= 0m)
+            errors.Add(new Error("product_filters.min.invalid","min price can't be 0"));
+
+        if (filtersDto.MaxPrice <= 0m)
+            errors.Add(new Error("product_filters.mix.invalid","max price can't be 0"));
+        
+        if (filtersDto.MinPrice > filtersDto.MaxPrice)
+            errors.Add(new Error("product_filters.conflict","min price can't be grater that max"));
+
+        return errors;
     }
 
 }

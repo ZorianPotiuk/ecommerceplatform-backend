@@ -1,3 +1,3 @@
 namespace ECommercePlatform.Logic.Dtos;
 
-public record UserIdDto(Guid UserId);
+public record IdDto(Guid Id);

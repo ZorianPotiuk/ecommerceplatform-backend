@@ -94,35 +94,35 @@ public class UserService : IUserService
             ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> CloserUser(UserIdDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> CloserUser(IdDto request, CancellationToken ct)
     {
-        var isClosed = await _userRepository.CloseAsync(request.UserId, ct);
+        var isClosed = await _userRepository.CloseAsync(request.Id, ct);
         
         if (isClosed)
         {
-            _logger.LogInformation($"user {request.UserId} closed");
-            return ApplicationResultDto<Guid>.Success(request.UserId, ResultStatus.SuccessOk);
+            _logger.LogInformation($"user {request.Id} closed");
+            return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
         }
         else
         {
-            _logger.LogWarning($"problem with closing user {request.UserId}");
+            _logger.LogWarning($"problem with closing user {request.Id}");
             var error = ErrorResponseHelper.ToDictionary("user.close", "user id is invalid");
             return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
         }
     }
     
-    public async Task<ApplicationResultDto<Guid>> OpenUser(UserIdDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> OpenUser(IdDto request, CancellationToken ct)
     { 
-        var isOpen = await _userRepository.OpenAsync(request.UserId, ct);
+        var isOpen = await _userRepository.OpenAsync(request.Id, ct);
         
         if (isOpen)
         {
-            _logger.LogInformation($"user {request.UserId} open");
-            return ApplicationResultDto<Guid>.Success(request.UserId, ResultStatus.SuccessOk);
+            _logger.LogInformation($"user {request.Id} open");
+            return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
         }
         else
         {
-            _logger.LogWarning($"problem with opening user {request.UserId}");
+            _logger.LogWarning($"problem with opening user {request.Id}");
             var error = ErrorResponseHelper.ToDictionary("user.open", "user id is invalid");
             return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
         }

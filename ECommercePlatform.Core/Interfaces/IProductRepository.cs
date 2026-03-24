@@ -1,3 +1,4 @@
+using ECommercePlatform.Core.Filters;
 using ECommercePlatform.Core.Models;
 
 namespace ECommercePlatform.Core.Interfaces;
@@ -9,4 +10,8 @@ public interface IProductRepository
     Task<Guid> CreateAsync(Product product, CancellationToken cancellationToken = default);
 
     Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    
+    Task<List<Product>> GetAllByNameAsync(string name, CancellationToken cancellationToken = default);
+
+    Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default);
 }

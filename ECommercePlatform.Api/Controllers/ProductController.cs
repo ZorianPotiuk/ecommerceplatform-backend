@@ -19,7 +19,7 @@ public class ProductsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
-        var products = await _productService.Get(ct);
+        var products = await _productService.GetAll(ct);
         
         return ApiResultMapper.ToActionResult(this,products);
     }
@@ -37,6 +37,22 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> Create([FromForm]ProductDto productRequest, CancellationToken ct)
     {
         var result = await _productService.Create(productRequest, ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
+    
+    [HttpPost("filtered")]
+    public async Task<IActionResult> GetByFilters([FromBody]ProductFiltersDto request, CancellationToken ct)
+    {
+        var result = await _productService.GetAllByFilters(request, ct);
+        
+        return ApiResultMapper.ToActionResult(this, result);
+    }
+    
+    [HttpPost("name")]
+    public async Task<IActionResult> GetByName([FromBody]NameDto request, CancellationToken ct)
+    {
+        var result = await _productService.GetByName(request, ct);
         
         return ApiResultMapper.ToActionResult(this, result);
     }

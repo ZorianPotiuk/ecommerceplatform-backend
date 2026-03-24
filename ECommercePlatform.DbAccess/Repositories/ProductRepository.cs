@@ -1,5 +1,7 @@
+using ECommercePlatform.Core.Filters;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
+using ECommercePlatform.DbAccess.Extensions;
 using ECommercePlatform.DbAccess.Mappings;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,5 +42,25 @@ public class ProductRepository : IProductRepository
             .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         return product?.ToDomain();
+    }
+    
+    public async Task<List<Product>> GetAllByNameAsync(string name, CancellationToken cancellationToken = default)
+    {
+        var products = await _context.Products
+            .AsNoTracking()
+            .Where(p => EF.Functions.ILike(p.Name, $"%{name}%"))
+            .ToListAsync(cancellationToken);
+
+        return products.Select(p => p.ToDomain()).ToList();
+    }
+    
+    public async Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default)
+    {
+        var products = await _context.Products
+            .AsNoTracking()
+            .ApplyFilters(filters)
+            .ToListAsync(cancellationToken);
+
+        return products.Select(p => p.ToDomain()).ToList();
     }
 }
