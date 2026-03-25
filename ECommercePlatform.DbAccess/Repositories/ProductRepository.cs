@@ -35,6 +35,7 @@ public class ProductRepository : IProductRepository
         
         return productEntity.Id;
     }
+    
     public async Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var product = await _context.Products

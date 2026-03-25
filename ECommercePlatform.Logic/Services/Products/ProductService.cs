@@ -106,10 +106,12 @@ public class ProductService : IProductService
     public async Task<ApplicationResultDto<Product>> GetById(Guid id, CancellationToken ct)
     {
        var product = await _productRepository.GetByIdAsync(id,ct);
-
+       
+       _logger.LogInformation("try get product {ProductId}", id);
+       
        return product is null ? 
            ApplicationResultDto<Product> .Failure(ResultStatus.NotFound, 
-                   ErrorResponseHelper.ToDictionary("ProductUpdate.Product.Null", "not fount product with this id.")) : 
+                   ErrorResponseHelper.ToDictionary("Product.Null", "not fount product with this id.")) : 
            ApplicationResultDto<Product>.Success(product,ResultStatus.SuccessOk);
     }
     
@@ -142,16 +144,12 @@ public class ProductService : IProductService
     
     public async Task<ApplicationResultDto<Guid>> UpdateAsync(ProductUpdateDto productUpdateDto, CancellationToken ct)
     {
-        var productToUpdate = await _productRepository.GetByIdAsync(productUpdateDto.ProductId, ct);
+        var productResult = await GetById(productUpdateDto.ProductId, ct);
 
-        _logger.LogInformation("try get product {ProductId}", productUpdateDto.ProductId);
+        if (!productResult.IsSuccess)
+            return ApplicationResultDto<Guid>.Failure(productResult.Status, productResult.Errors!);
 
-        if (productToUpdate is null)
-        {
-            return ApplicationResultDto<Guid>
-                .Failure(ResultStatus.NotFound, 
-                    ErrorResponseHelper.ToDictionary("ProductUpdate.Product.Null", "not fount product with this id."));
-        }
+        var productToUpdate = productResult.Value!;
 
         var productToUpdateResult = ProductFactory.BuildUpdated(productToUpdate, productUpdateDto);
 
@@ -178,7 +176,7 @@ public class ProductService : IProductService
         if (!updated)
         {
             return ApplicationResultDto<Guid>.Failure(
-                ResultStatus.ValidationError,
+                ResultStatus.NotFound,
                 ErrorResponseHelper.ToDictionary("ProductUpdateStocks.NotFound", "Product not found."));
         }
 
@@ -244,7 +242,7 @@ public class ProductService : IProductService
         {
             return ApplicationResultDto<Guid>.Failure( ResultStatus.Conflict,
                 ErrorResponseHelper.ToDictionary("product.delete.conflict", 
-                    "Cannot delete this product because it is used in order snapshots."));
+                    "Cannot delete this product because it is used in order snapshots or not exist."));
         }
 
         if (product.ImageUrl is not null)

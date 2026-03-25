@@ -62,7 +62,6 @@ public class UserRepository : IUserRepository
 
         return userEntities.Select(p => p.ToDomain()).ToList();
     }
-    
 
     public async Task UpdateAsync(User user, CancellationToken ct = default)
     {
