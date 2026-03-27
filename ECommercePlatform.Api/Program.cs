@@ -5,6 +5,7 @@ using ECommercePlatform.DbAccess;
 using ECommercePlatform.DbAccess.Repositories;
 using ECommercePlatform.Infrastructure.Services.Images;
 using ECommercePlatform.Logic.Services.Products;
+using ECommercePlatform.Logic.Services.Products.Books;
 using ECommercePlatform.Logic.Services.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,11 +23,17 @@ builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-
 builder.Services.AddScoped<IUserService, UserService>();
 
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
 builder.Services.AddScoped<IProductService, ProductService>();
+
+builder.Services.AddScoped<IProductPreparationService, ProductPreparationService>();
+
+builder.Services.AddScoped<IBookRepository,BookRepository>();
+
+builder.Services.AddScoped<IBookService,BookService>();
 
 builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageService>();
 

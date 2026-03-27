@@ -17,12 +17,16 @@ public class ProductService : IProductService
     private readonly IProductRepository _productRepository;
     private readonly ILogger<ProductService> _logger;
     private readonly IProductImageStorageService _imageStorageService;
+    private readonly IProductPreparationService _preparationService;
+    
 
-    public ProductService(IProductRepository productRepository, ILogger<ProductService> logger ,IProductImageStorageService imageStorageService)
+    public ProductService(IProductRepository productRepository, IProductPreparationService preparationService,
+        ILogger<ProductService> logger ,IProductImageStorageService imageStorageService)
     {
         _productRepository = productRepository;
         _logger = logger;
         _imageStorageService = imageStorageService;
+        _preparationService = preparationService;
     }
 
     public async Task<ApplicationResultDto<List<Product>>> GetAll(CancellationToken ct)
@@ -37,48 +41,13 @@ public class ProductService : IProductService
 
     public async Task<ApplicationResultDto<Guid>> Create(ProductDto productRequest, CancellationToken ct)
     {
-        var productResult = ProductFactory.Create(productRequest, Category.GeneralProduct);
+        var productResult = await _preparationService.PrepareToAdd(productRequest, Category.GeneralProduct, ct);
+        
+        if (!productResult.IsSuccess)
+            return ApplicationResultDto<Guid>.Failure(productResult.Status, productResult.Errors!);
 
-        if (productResult.IsFailure)
-        {
-            return ApplicationResultDto<Guid>.Failure(
-                ResultStatus.ValidationError,
-                ErrorResponseHelper.ToDictionary(productResult.Error));
-        }
-
-        var product = productResult.Value;
-        string? savedImagePath = null;
-
-        if (productRequest.Image is not null)
-        {
-            await using var imageStream = productRequest.Image.OpenReadStream();
-
-            savedImagePath = await _imageStorageService.SaveAsync(
-                imageStream,
-                productRequest.Image.FileName,
-                ct);
-
-            _logger.LogInformation(
-                "product image saved for product {ProductId} at {ImagePath}",
-                product.Id,
-                savedImagePath);
-
-            if (!product.AddImageUrl(savedImagePath))
-            {
-                await _imageStorageService.DeleteAsync(savedImagePath, ct);
-
-                _logger.LogWarning(
-                    "failed to attach image path {ImagePath} to product {ProductId}",
-                    savedImagePath,
-                    product.Id);
-
-                return ApplicationResultDto<Guid>
-                    .Failure(ResultStatus.ValidationError,
-                        ErrorResponseHelper
-                            .ToDictionary("product_image","failed to attach image to product"));
-            }
-        }
-
+        var product = productResult.Value!;
+        
         try
         {
             await _productRepository.CreateAsync(product, ct);
@@ -89,12 +58,10 @@ public class ProductService : IProductService
         }
         catch (Exception ex)
         {
-            await _imageStorageService.DeleteAsync(savedImagePath!, ct);
+            if (product.ImageUrl is not null)
+                await _imageStorageService.DeleteAsync(product.ImageUrl, ct);
 
-            _logger.LogError(
-                ex,
-                "failed to create product with id {ProductId}",
-                product.Id);
+            _logger.LogError(ex,"failed to create product with id {ProductId}", product.Id);
 
             return ApplicationResultDto<Guid>
                 .Failure(ResultStatus.ServerError,
@@ -115,7 +82,7 @@ public class ProductService : IProductService
            ApplicationResultDto<Product>.Success(product,ResultStatus.SuccessOk);
     }
     
-    public async Task<ApplicationResultDto<List<Product>>> GetAllByFilters( ProductFiltersDto request,CancellationToken ct)
+    public async Task<ApplicationResultDto<List<Product>>> GetAllByFilters(ProductFiltersDto request,CancellationToken ct)
     {
         var validResult = ValidateFilters(request);
         if (validResult.Any)
@@ -253,7 +220,7 @@ public class ProductService : IProductService
         return ApplicationResultDto<Guid>.Success(product.Id, ResultStatus.SuccessOk);
     }
     
-    private ErrorList ValidateFilters(ProductFiltersDto filtersDto)
+    private  ErrorList ValidateFilters(ProductFiltersDto filtersDto)
     {
         var errors = new ErrorList();
         

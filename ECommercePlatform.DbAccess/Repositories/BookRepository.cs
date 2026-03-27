@@ -88,17 +88,44 @@ public class BookRepository : IBookRepository
             (bookEntity.ToDomain(), bookEntity.ProductEntity.ToDomain());
     }
     
-    public async Task<List<(Book Book, Product Product)>> GetAllByFiltersAsync( BookFilters filters, CancellationToken ct = default)
+    public async Task<List<(Book Book, Product Product)>> GetAllByFiltersAsync( 
+        BookFilters bookFilters , ProductFilters productFilters, CancellationToken ct = default)
     {
-        var bookEntities = await _context.Books
+        var filteredBooks =  _context.Books
             .AsNoTracking()
-            .ApplyFilters(filters)
-            .Include(b => b.ProductEntity)
             .Include(b => b.GenresEntity)
+            .ApplyFilters(bookFilters);
+
+        var filteredProducts = filteredBooks
+                .Select(b => b.ProductEntity)
+                .ApplyProductFilters(productFilters);
+        
+        var result = await filteredBooks
+            .Join(
+                filteredProducts,
+                b => b.Id,
+                p => p.Id,
+                (b, p) => new { b, p })
+            .ToListAsync(ct);
+        
+        return result
+            .Select(x => (x.b.ToDomain(), x.p.ToDomain()))
+            .ToList();
+    }
+    
+    public async Task<List<Product>> GetProductsbyFiltersAsync(
+        BookFilters bookFilters, ProductFilters productFilters, CancellationToken ct = default)
+    {
+        var productEntities = await _context.Books
+            .AsNoTracking()
+            .Include(b => b.GenresEntity)
+            .ApplyFilters(bookFilters)
+            .Select(b => b.ProductEntity)
+            .ApplyProductFilters(productFilters)
             .ToListAsync(ct);
 
-        return bookEntities
-            .Select(b => (b.ToDomain(), b.ProductEntity.ToDomain()))
+        return productEntities
+            .Select(p => p.ToDomain())
             .ToList();
     }
 }

@@ -1,11 +1,12 @@
-﻿using ECommercePlatform.Core.Filters;
+﻿using System.Linq.Expressions;
+using ECommercePlatform.Core.Filters;
 using ECommercePlatform.DbAccess.Entities.Main;
 
 namespace ECommercePlatform.DbAccess.Extensions;
 
 public static class ProductQueryExtensions
 {
-    public static IQueryable<ProductEntity> ApplyFilters(
+    public static IQueryable<ProductEntity> ApplyProductFilters(
         this IQueryable<ProductEntity> query,
         ProductFilters filters)
     {

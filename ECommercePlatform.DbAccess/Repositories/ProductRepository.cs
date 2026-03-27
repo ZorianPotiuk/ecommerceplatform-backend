@@ -59,7 +59,7 @@ public class ProductRepository : IProductRepository
     {
         var products = await _context.Products
             .AsNoTracking()
-            .ApplyFilters(filters)
+            .ApplyProductFilters(filters)
             .ToListAsync(cancellationToken);
 
         return products.Select(p => p.ToDomain()).ToList();
