@@ -4,12 +4,15 @@ using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
 using ECommercePlatform.DbAccess.Repositories;
 using ECommercePlatform.Infrastructure.Services.Images;
+using ECommercePlatform.Infrastructure.Services.Jwt;
+using ECommercePlatform.Infrastructure.Services.PasswordHasher;
+using ECommercePlatform.Logic.Auth;
 using ECommercePlatform.Logic.Services.Products;
 using ECommercePlatform.Logic.Services.Products.Books;
 using ECommercePlatform.Logic.Services.Users;
 
-var builder = WebApplication.CreateBuilder(args);
 
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers().AddCustomInvalidModelStateResponse();
 
@@ -19,7 +22,23 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddOpenApi();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
+
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+
+builder.Services.AddScoped<IJwtProvider ,JwtProvider>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
@@ -37,6 +56,10 @@ builder.Services.AddScoped<IBookService,BookService>();
 
 builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageService>();
 
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
+
+builder.Services.AddApiAuthentication(builder.Configuration);
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -52,7 +75,11 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 
-//app.UseAuthorization();
+app.UseCors("FrontendPolicy");
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.MapControllers();
 

@@ -2,10 +2,12 @@
 using ECommercePlatform.Logic.Services.Users;
 using Microsoft.AspNetCore.Mvc;
 using ECommercePlatform.Api.Mappings;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommercePlatform.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
 {
@@ -17,6 +19,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateDto userCreateRequest, CancellationToken ct)
     {
         var result = await _userService.Create(userCreateRequest, ct);
@@ -25,6 +28,7 @@ public class UsersController : ControllerBase
     }
     
     [HttpGet]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
         var result = await _userService.GetUsers(ct);
@@ -33,6 +37,7 @@ public class UsersController : ControllerBase
     }
     
     [HttpPost("filtered")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetWithFilters([FromBody] UsersFiltersDto request,CancellationToken ct)
     {
         var result = await _userService.GetUsersWithFilters(request, ct);
@@ -41,6 +46,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("close")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Close([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.CloserUser(request, ct);
@@ -49,6 +55,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("open")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Open([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.OpenUser(request, ct);
@@ -56,14 +63,25 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
+    [AllowAnonymous]
     [HttpPost("signin")]
     public async Task<IActionResult> SignIn([FromBody] LoginDto request,CancellationToken ct)
     {
         var result = await _userService.SignIn(request,ct);
         
+        if(result.IsSuccess)
+            Response.Cookies.Append("Nice-cookies", result.Value!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddHours(4)
+            });
+        
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
+    [AllowAnonymous]
     [HttpPost("signup")]
     public async Task<IActionResult> SignUp([FromBody] SignUpDto signUpDto, CancellationToken ct)
     {
@@ -73,10 +91,19 @@ public class UsersController : ControllerBase
     }
     
     [HttpPatch]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Update([FromBody] UserUpdateDto request, CancellationToken ct)
     {
         var result = await _userService.UpdateUser(request,ct);
 
         return ApiResultMapper.ToActionResult(this,result);
+    }
+    
+    [Authorize]
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("Nice-cookies");
+        return NoContent();
     }
 }

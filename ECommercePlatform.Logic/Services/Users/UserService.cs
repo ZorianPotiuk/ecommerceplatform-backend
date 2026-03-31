@@ -3,6 +3,7 @@ using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
 using ECommercePlatform.Core.Results;
+using ECommercePlatform.Logic.Auth;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
@@ -16,11 +17,16 @@ public class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
     private readonly ILogger<UserService> _logger;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtProvider _jwtProvider;
 
-    public UserService(IUserRepository userRepository, ILogger<UserService> logger)
+    public UserService(IUserRepository userRepository, ILogger<UserService> logger ,
+        IPasswordHasher passwordHasher , IJwtProvider jwtProvider)
     {
         _userRepository = userRepository;
         _logger = logger;
+        _passwordHasher = passwordHasher;
+        _jwtProvider = jwtProvider;
     }
 
     public async Task<ApplicationResultDto<Guid>> Create(UserCreateDto userCreateRequest, CancellationToken ct)
@@ -31,6 +37,8 @@ public class UserService : IUserService
             return ApplicationResultDto<Guid>.Failure(ResultStatus.Conflict,
                 ErrorResponseHelper.ToDictionary("email", "User with this email already exists"));
 
+        userCreateRequest = userCreateRequest with { Password = _passwordHasher.Generate(userCreateRequest.Password) };
+        
         var userResult = UserFactory.Create(userCreateRequest);
 
         if (userResult.IsFailure)
@@ -48,19 +56,24 @@ public class UserService : IUserService
         return ApplicationResultDto<Guid>.Success(userResult.Value.Id, ResultStatus.SuccessCreated);
     }
 
-    public async Task<ApplicationResultDto<Guid>> SignIn(LoginDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<string>> SignIn(LoginDto request, CancellationToken ct)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, ct);
 
-        if (user?.PasswordHash == request.Password)
+        if (user is not null 
+            && _passwordHasher.Verify(request.Password, user.PasswordHash) 
+            && user.UserRole != Role.InActive)
         {
             _logger.LogInformation($"User {user.Id} login successful");
-            return ApplicationResultDto<Guid>.Success(user.Id, ResultStatus.SuccessOk);
+
+            var token = _jwtProvider.GenerateToken(user);
+            
+            return ApplicationResultDto<string>.Success(token, ResultStatus.SuccessOk);
         }
         else
         {
             _logger.LogWarning($"failed login with email {request.Email}.");
-            return ApplicationResultDto<Guid>.Failure(ResultStatus.Unauthorized,
+            return ApplicationResultDto<string>.Failure(ResultStatus.Unauthorized,
                 ErrorResponseHelper.ToDictionary("general", "Invalid credentials"));
         }
     }

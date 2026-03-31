@@ -6,7 +6,7 @@ namespace ECommercePlatform.Logic.Services.Users;
 public interface IUserService
 {
     Task<ApplicationResultDto<Guid>> Create(UserCreateDto userCreateRequest, CancellationToken ct);
-    Task<ApplicationResultDto<Guid>> SignIn(LoginDto request, CancellationToken ct);
+    Task<ApplicationResultDto<string>> SignIn(LoginDto request, CancellationToken ct);
     Task<ApplicationResultDto<Guid>> SignUp(SignUpDto signUpDto, CancellationToken ct);
     Task<ApplicationResultDto<List<User>>> GetUsers(CancellationToken ct);
     Task<ApplicationResultDto<Guid>> CloserUser(IdDto request, CancellationToken ct);
