@@ -2,7 +2,7 @@
 
 public sealed record BookCreateDto
 {
-    public required ProductDto Product { get; init; }
+    public required ProductCreateDto Product { get; init; }
     public required BookDto Book { get; init; }
 }
 

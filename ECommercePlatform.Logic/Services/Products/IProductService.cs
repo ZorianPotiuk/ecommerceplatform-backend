@@ -9,7 +9,7 @@ public interface IProductService
 
     Task<ApplicationResultDto<Product>> GetById(Guid id, CancellationToken ct);
 
-    Task<ApplicationResultDto<Guid>> Create(ProductDto productRequest, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> Create(ProductCreateDto productCreateDto, CancellationToken ct);
     
     Task<ApplicationResultDto<List<Product>>> GetAllByFilters(ProductFiltersDto request, CancellationToken ct);
 
@@ -21,7 +21,7 @@ public interface IProductService
 
     Task<ApplicationResultDto<Guid>> DeleteImageAsync(IdDto dto, CancellationToken ct);
 
-    Task<ApplicationResultDto<Guid>> UpdateImageAsync(ProductUpdateImageDto dto, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> UpdateImageAsync(ProductImageUpdateDto dto, CancellationToken ct);
     
     Task<ApplicationResultDto<Guid>> DeleteAsync(IdDto dto, CancellationToken ct);
 }

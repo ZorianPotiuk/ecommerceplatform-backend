@@ -39,9 +39,9 @@ public class ProductService : IProductService
             ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> Create(ProductDto productRequest, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> Create(ProductCreateDto productCreateDto, CancellationToken ct)
     {
-        var productResult = await _preparationService.PrepareToAdd(productRequest, Category.GeneralProduct, ct);
+        var productResult = await _preparationService.PrepareToAdd(productCreateDto, Category.GeneralProduct, ct); 
         
         if (!productResult.IsSuccess)
             return ApplicationResultDto<Guid>.Failure(productResult.Status, productResult.Errors!);
@@ -170,7 +170,7 @@ public class ProductService : IProductService
         return ApplicationResultDto<Guid>.Success(product.Id, ResultStatus.SuccessOk);
     }
     
-    public async Task<ApplicationResultDto<Guid>> UpdateImageAsync(ProductUpdateImageDto dto, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateImageAsync(ProductImageUpdateDto dto, CancellationToken ct)
     {
         var productResult = await GetById(dto.ProductId, ct);
 
@@ -179,9 +179,9 @@ public class ProductService : IProductService
 
         var product = productResult.Value!;
 
-        await using var imageStream = dto.Image.OpenReadStream();
+        await using var imageStream = dto.ImageStream;
 
-        string savedImagePath = await _imageStorageService.SaveAsync(imageStream,dto.Image.FileName,ct);
+        string savedImagePath = await _imageStorageService.SaveAsync(imageStream,dto.ImageFileName,ct);
         
         await _productRepository.UpdateImageUrlAsync(product.Id, savedImagePath, ct);
         

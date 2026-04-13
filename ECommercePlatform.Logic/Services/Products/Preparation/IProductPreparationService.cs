@@ -6,6 +6,6 @@ namespace ECommercePlatform.Logic.Services.Products;
 
 public interface IProductPreparationService
 {
-    Task<ApplicationResultDto<Product>> PrepareToAdd(ProductDto productRequest,
+    Task<ApplicationResultDto<Product>> PrepareToAdd(ProductCreateDto productCreateDto,
         Category productCategory, CancellationToken ct);
 }

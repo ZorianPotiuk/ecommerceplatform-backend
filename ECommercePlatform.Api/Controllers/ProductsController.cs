@@ -1,4 +1,5 @@
 using ECommercePlatform.Api.Mappings;
+using ECommercePlatform.Api.Requests;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Services.Products;
 using Microsoft.AspNetCore.Mvc;
@@ -34,9 +35,11 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromForm]ProductDto productRequest, CancellationToken ct)
+    public async Task<IActionResult> Create([FromForm]ProductCreateRequest request, CancellationToken ct)
     {
-        var result = await _productService.Create(productRequest, ct);
+        var productCreateDto = ProductRequestMapper.ToDto(request);
+        
+        var result = await _productService.Create(productCreateDto, ct);
         
         return ApiResultMapper.ToActionResult(this, result);
     }
@@ -75,9 +78,11 @@ public class ProductsController : ControllerBase
     }
     
     [HttpPatch("image")]
-    public async Task<IActionResult> UpdateImage([FromForm]ProductUpdateImageDto request, CancellationToken ct)
+    public async Task<IActionResult> UpdateImage([FromForm]ProductImageUpdateRequest request, CancellationToken ct)
     {
-        var result = await _productService.UpdateImageAsync(request,ct);
+        var productImageUpdateDto = ProductRequestMapper.ToDto(request);
+        
+        var result = await _productService.UpdateImageAsync(productImageUpdateDto,ct);
         
         return ApiResultMapper.ToActionResult(this, result);
     }

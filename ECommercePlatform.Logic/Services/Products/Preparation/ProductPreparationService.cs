@@ -22,10 +22,10 @@ public class ProductPreparationService : IProductPreparationService
         _logger = logger;
     }
 
-    public async Task<ApplicationResultDto<Product>> PrepareToAdd(ProductDto productRequest,
+    public async Task<ApplicationResultDto<Product>> PrepareToAdd(ProductCreateDto productCreateDto,
         Category productCategory, CancellationToken ct)
     {
-        var productResult = ProductFactory.Create(productRequest, productCategory);
+        var productResult = ProductFactory.Create(productCreateDto, productCategory);
 
         if (productResult.IsFailure)
         {
@@ -38,13 +38,13 @@ public class ProductPreparationService : IProductPreparationService
 
         var product = productResult.Value;
 
-        if (productRequest.Image is null)
+        if (productCreateDto.ImageStream is null || string.IsNullOrWhiteSpace(productCreateDto.ImageFileName))
             return ApplicationResultDto<Product>.Success(product, ResultStatus.SuccessOk);
 
-        await using var imageStream = productRequest.Image.OpenReadStream();
+        await using var imageStream = productCreateDto.ImageStream;
 
         var savedImagePath = await _imageStorageService.SaveAsync(
-            imageStream, productRequest.Image.FileName, ct);
+            imageStream, productCreateDto.ImageFileName, ct);
 
         _logger.LogInformation("product image saved for product {ProductId} at {ImagePath}",
             product.Id, savedImagePath);

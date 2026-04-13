@@ -9,7 +9,7 @@ namespace ECommercePlatform.Logic.Factories;
 
 public static class ProductFactory
 {
-    public static Result<Product, IReadOnlyList<Error>> Create(ProductDto productDto, Category category)
+    public static Result<Product, IReadOnlyList<Error>> Create(ProductCreateDto productDto, Category category)
     {
         var dimensions = new Dimensions(
             height: (uint)productDto.Height,

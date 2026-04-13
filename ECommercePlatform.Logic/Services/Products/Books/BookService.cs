@@ -13,13 +13,13 @@ namespace ECommercePlatform.Logic.Services.Products.Books;
 
 public class BookService : IBookService
 {
-    private readonly ILogger<ProductService> _logger;
+    private readonly ILogger<BookService> _logger;
     private readonly IProductImageStorageService _imageStorageService;
     private readonly IBookRepository _bookRepository;
     private readonly IProductPreparationService _preparationService;
 
     public BookService(IBookRepository bookRepository, IProductPreparationService preparationService,
-        ILogger<ProductService> logger ,IProductImageStorageService imageStorageService)
+        ILogger<BookService> logger ,IProductImageStorageService imageStorageService)
     {
         _logger = logger;
         _bookRepository = bookRepository;
