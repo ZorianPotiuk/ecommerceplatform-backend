@@ -86,6 +86,7 @@ public class ProductsController : ControllerBase
         
         return ApiResultMapper.ToActionResult(this, result);
     }
+    
     [HttpDelete]
     public async Task<IActionResult> Delete([FromBody] IdDto request, CancellationToken ct)
     {

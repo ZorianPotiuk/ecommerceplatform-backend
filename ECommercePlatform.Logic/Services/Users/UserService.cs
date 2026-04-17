@@ -143,7 +143,9 @@ public class UserService : IUserService
     
     public async Task<ApplicationResultDto<Guid>> ChangeUserPassword(Guid userId, string password, CancellationToken ct)
     {
-        await _userRepository.UpdatePasswordAsync(userId, password, ct);
+        var passwordHash = _passwordHasher.Generate(password);
+        
+        await _userRepository.UpdatePasswordAsync(userId, passwordHash, ct);
         
         _logger.LogInformation($"user {userId} password changed");
         

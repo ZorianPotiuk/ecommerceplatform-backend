@@ -2,6 +2,7 @@
 using ECommercePlatform.Logic.Services.Users;
 using Microsoft.AspNetCore.Mvc;
 using ECommercePlatform.Api.Mappings;
+using ECommercePlatform.Api.Requests;
 using Microsoft.AspNetCore.Authorization;
 
 namespace ECommercePlatform.Api.Controllers;
@@ -95,6 +96,15 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> Update([FromBody] UserUpdateDto request, CancellationToken ct)
     {
         var result = await _userService.UpdateUser(request,ct);
+
+        return ApiResultMapper.ToActionResult(this,result);
+    }
+    
+    [HttpPatch("password")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Update([FromBody] AdminPasswordChangeRequest request, CancellationToken ct)
+    {
+        var result = await _userService.ChangeUserPassword(request.UserId,request.Password, ct);
 
         return ApiResultMapper.ToActionResult(this,result);
     }
