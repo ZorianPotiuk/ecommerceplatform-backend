@@ -17,13 +17,14 @@ public class User
     public string Email { get; }
     public string PasswordHash { get; }
     public Role UserRole { get; }
+    public bool IsActive { get; }
     public PhoneNumber UserPhoneNumber { get; }
     public Address? DeliveryAddress { get; }
 
 
     public static Result<User, IReadOnlyList<Error>> Create
         (Guid id, string name, string surname, string email, string passwordHash,
-        Role userRole, PhoneNumber phoneNumber, Address? deliveryAddress)
+        Role userRole, bool isActive, PhoneNumber phoneNumber, Address? deliveryAddress)
     {
         var errors = new ErrorList();
 
@@ -48,7 +49,7 @@ public class User
         if (errors.Any)
             return Result.Failure<User, IReadOnlyList<Error>>(errors.Items);
 
-        var user = new User(id, name, surname, email, passwordHash, userRole, phoneNumber, deliveryAddress);
+        var user = new User(id, name, surname, email, passwordHash, userRole, isActive, phoneNumber, deliveryAddress);
 
 
         return Result.Success<User, IReadOnlyList<Error>>(user);
@@ -118,7 +119,7 @@ public class User
 
     private User
        (Guid id, string name, string surname, string email, string passwordhash,
-        Role userRole, PhoneNumber phoneNumber, Address? deliveryAddress)
+        Role userRole, bool isActive , PhoneNumber phoneNumber, Address? deliveryAddress)
     {
         Id = id;
         Name = name;
@@ -126,6 +127,7 @@ public class User
         Email = email;
         PasswordHash = passwordhash;
         UserRole = userRole;
+        IsActive = isActive;
         UserPhoneNumber = phoneNumber;
         DeliveryAddress = deliveryAddress;
     }

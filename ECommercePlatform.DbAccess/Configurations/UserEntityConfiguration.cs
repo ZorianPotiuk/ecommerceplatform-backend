@@ -73,6 +73,9 @@ internal class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
             .HasConversion<int>()
             .IsRequired();
 
+        builder.Property(u => u.IsActive)
+            .IsRequired();
+
         builder.ComplexProperty(u => u.DeliveryAddressEntity, ab =>
         {
             ab.Property(a => a.Country)

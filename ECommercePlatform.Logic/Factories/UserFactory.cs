@@ -44,6 +44,7 @@ public static class UserFactory
             email: userCreateDto.Email,
             passwordHash: userCreateDto.Password,
             userRole: (Role)userCreateDto.Role,
+            isActive: userCreateDto.IsActive,
             phoneNumber: phoneNumberResult.Value,
             deliveryAddress: address);
     }
@@ -94,6 +95,7 @@ public static class UserFactory
             email: userUpdateDto.Email ?? userToUpdate.Email,
             passwordHash: userToUpdate.PasswordHash,
             userRole: userToUpdate.UserRole,
+            isActive: userToUpdate.IsActive,
             phoneNumber: phoneNumber,
             deliveryAddress: address);
     }

@@ -1,4 +1,5 @@
-﻿using CSharpFunctionalExtensions;
+﻿using System.Diagnostics;
+using CSharpFunctionalExtensions;
 using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
@@ -62,7 +63,7 @@ public class UserService : IUserService
 
         if (user is not null 
             && _passwordHasher.Verify(request.Password, user.PasswordHash) 
-            && user.UserRole != Role.InActive)
+            && user.IsActive)
         {
             _logger.LogInformation($"User {user.Id} login successful");
 
@@ -86,6 +87,7 @@ public class UserService : IUserService
             signUpDto.Email,
             signUpDto.Password,
             (int)Role.Customer,
+            true,
             signUpDto.PhoneNumber,
             signUpDto.AddressDto);
 
@@ -107,38 +109,18 @@ public class UserService : IUserService
             ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> CloserUser(IdDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateUserStatus(IdDto request,bool newStatus, CancellationToken ct)
     {
-        var isClosed = await _userRepository.CloseAsync(request.Id, ct);
+        var user = await _userRepository.GetByIdAsync(request.Id, ct);
+
+        if (user is null)
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary("User.NotFound", "User was not found."));
         
-        if (isClosed)
-        {
-            _logger.LogInformation($"user {request.Id} closed");
-            return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
-        }
-        else
-        {
-            _logger.LogWarning($"problem with closing user {request.Id}");
-            var error = ErrorResponseHelper.ToDictionary("user.close", "user id is invalid");
-            return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
-        }
-    }
-    
-    public async Task<ApplicationResultDto<Guid>> OpenUser(IdDto request, CancellationToken ct)
-    { 
-        var isOpen = await _userRepository.OpenAsync(request.Id, ct);
-        
-        if (isOpen)
-        {
-            _logger.LogInformation($"user {request.Id} open");
-            return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
-        }
-        else
-        {
-            _logger.LogWarning($"problem with opening user {request.Id}");
-            var error = ErrorResponseHelper.ToDictionary("user.open", "user id is invalid");
-            return ApplicationResultDto<Guid>.Failure(ResultStatus.NotFound,error);
-        }
+        await _userRepository.UpdateActivityAsync(request.Id, newStatus, ct);
+
+        return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
     }
     
     public async Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid userId, string password, CancellationToken ct)
@@ -222,7 +204,7 @@ public class UserService : IUserService
         return ApplicationResultDto<Guid>.Success(userToUpdateResult.Value.Id, ResultStatus.SuccessOk);
     }
     
-    private ErrorList ValidateFilters(UsersFiltersDto filtersDto)
+    private static ErrorList ValidateFilters(UsersFiltersDto filtersDto)
     {
         var errors = new ErrorList();
 

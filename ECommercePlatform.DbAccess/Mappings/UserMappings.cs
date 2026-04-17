@@ -19,6 +19,7 @@ public static class UserMappings
                 Email = model.Email,
                 PasswordHash = model.PasswordHash,
                 UserRole = model.UserRole,
+                IsActive = model.IsActive,
                 PhoneNumber = model.UserPhoneNumber.Value,
                 DeliveryAddressEntity = model.DeliveryAddress?.ToEntity()
             };
@@ -42,6 +43,7 @@ public static class UserMappings
             entity.Email,
             entity.PasswordHash,
             entity.UserRole,
+            entity.IsActive,
             phoneNumberResult.Value,
             address
         );

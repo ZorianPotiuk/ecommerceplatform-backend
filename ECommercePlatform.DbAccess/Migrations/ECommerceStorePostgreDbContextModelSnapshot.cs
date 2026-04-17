@@ -333,6 +333,9 @@ namespace ECommercePlatform.DbAccess.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -406,7 +409,7 @@ namespace ECommercePlatform.DbAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_Users_DeliveryAddress_Consistency", "\r\n                    (\r\n                        \"DeliveryAddress_Country\" IS NULL AND\r\n                        \"DeliveryAddress_City\" IS NULL AND\r\n                        \"DeliveryAddress_Street\" IS NULL AND\r\n                        \"DeliveryAddress_PostalCode\" IS NULL AND\r\n                        \"DeliveryAddress_Region\" IS NULL AND\r\n                        \"DeliveryAddress_Apartment\" IS NULL AND\r\n                        \"DeliveryAddress_AdditionalInfo\" IS NULL\r\n                    )\r\n                    OR\r\n                    (\r\n                        \"DeliveryAddress_Country\" IS NOT NULL AND\r\n                        \"DeliveryAddress_City\" IS NOT NULL AND\r\n                        \"DeliveryAddress_Street\" IS NOT NULL AND\r\n                        \"DeliveryAddress_PostalCode\" IS NOT NULL AND\r\n                        length(\"DeliveryAddress_PostalCode\") = 6\r\n                    )");
 
-                            t.HasCheckConstraint("CK_Users_UserRole_Valid", "\"UserRole\" IN (0, 1, 2, 3)");
+                            t.HasCheckConstraint("CK_Users_UserRole_Valid", "\"UserRole\" IN (0, 1, 2)");
                         });
                 });
 

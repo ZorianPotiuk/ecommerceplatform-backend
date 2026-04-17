@@ -52,7 +52,7 @@ public class UsersController : ControllerBase
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Close([FromBody] IdDto request,CancellationToken ct)
     {
-        var result = await _userService.CloserUser(request, ct);
+        var result = await _userService.UpdateUserStatus(request,false, ct);
         
         return ApiResultMapper.ToActionResult(this,result);   
     } 
@@ -61,7 +61,7 @@ public class UsersController : ControllerBase
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Open([FromBody] IdDto request,CancellationToken ct)
     {
-        var result = await _userService.OpenUser(request, ct);
+        var result = await _userService.UpdateUserStatus(request,true, ct);
         
         return ApiResultMapper.ToActionResult(this,result);   
     } 
