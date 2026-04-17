@@ -12,7 +12,7 @@ namespace ECommercePlatform.Core.Interfaces
         Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
         Task<List<User>> GetByFiltersAsync(UserFilters filters, CancellationToken ct = default);
         Task UpdateAsync(User user, CancellationToken ct = default);
-        Task UpdatePasswordAsync(Guid userId, string newHashPassword, CancellationToken ct = default);
+        Task<bool> UpdatePasswordAsync(Guid userId, string newHashPassword, CancellationToken ct = default);
         Task<bool> CloseAsync(Guid userId, CancellationToken ct = default);
         Task<bool> OpenAsync(Guid userId , CancellationToken ct = default);
     }

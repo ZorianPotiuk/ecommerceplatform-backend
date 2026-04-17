@@ -18,4 +18,14 @@ public static class UserRequestMapper
             RemoveDeliveryAddress = request.RemoveDeliveryAddress
         };
     }
+
+    public static PasswordChangeDto ToDto(Guid userId, PasswordChangeRequest request)
+    {
+        return new PasswordChangeDto
+        {
+            UserId = userId,
+            OldPassword = request.OldPassword,
+            NewPassword  = request.NewPassword
+        };
+    }
 }

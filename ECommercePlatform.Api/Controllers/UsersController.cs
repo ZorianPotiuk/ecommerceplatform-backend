@@ -102,9 +102,9 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [HttpPatch("profile")]
+    [HttpPatch("u/profile")]
     [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
-    public async Task<IActionResult> Update([FromBody] UpdateMyProfileRequest request, CancellationToken ct)
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateMyProfileRequest request, CancellationToken ct)
     {
         var userId = HttpContext.GetUserId();
         
@@ -117,9 +117,22 @@ public class UsersController : ControllerBase
     
     [HttpPatch("password")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
-    public async Task<IActionResult> Update([FromBody] AdminPasswordChangeRequest request, CancellationToken ct)
+    public async Task<IActionResult> UpdatePassword([FromBody] AdminPasswordChangeRequest request, CancellationToken ct)
     {
-        var result = await _userService.ChangeUserPassword(request.UserId,request.Password, ct);
+        var result = await _userService.UpdateUserPassword(request.UserId,request.Password, ct);
+
+        return ApiResultMapper.ToActionResult(this,result);
+    }
+    
+    [HttpPatch("u/password")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> UpdateCurrentUserPassword([FromBody] PasswordChangeRequest request, CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+        
+        var dto = UserRequestMapper.ToDto(userId, request);
+        
+        var result = await _userService.UpdateCurrentUserPassword(dto,ct);
 
         return ApiResultMapper.ToActionResult(this,result);
     }

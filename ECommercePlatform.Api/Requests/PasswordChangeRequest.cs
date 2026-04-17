@@ -2,4 +2,4 @@
 
 public record AdminPasswordChangeRequest(Guid UserId, string Password);
 
-public record PasswordChangeRequest(string Password , string NewPassword);
+public record PasswordChangeRequest(string OldPassword , string NewPassword);

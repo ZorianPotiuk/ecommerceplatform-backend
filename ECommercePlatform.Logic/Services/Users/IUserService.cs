@@ -11,7 +11,8 @@ public interface IUserService
     Task<ApplicationResultDto<List<User>>> GetUsers(CancellationToken ct);
     Task<ApplicationResultDto<Guid>> CloserUser(IdDto request, CancellationToken ct);
     Task<ApplicationResultDto<Guid>> OpenUser(IdDto request, CancellationToken ct);
-    Task<ApplicationResultDto<Guid>> ChangeUserPassword(Guid userId, string password, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid userId, string password, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> UpdateCurrentUserPassword(PasswordChangeDto dto,CancellationToken ct);
     Task<ApplicationResultDto<List<User>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct);
     Task<ApplicationResultDto<Guid>> UpdateUser(UserUpdateDto userUpdateDto, CancellationToken ct);
 }

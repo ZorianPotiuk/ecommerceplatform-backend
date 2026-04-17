@@ -141,15 +141,40 @@ public class UserService : IUserService
         }
     }
     
-    public async Task<ApplicationResultDto<Guid>> ChangeUserPassword(Guid userId, string password, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid userId, string password, CancellationToken ct)
     {
+        if (String.IsNullOrWhiteSpace(password))
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary("password", "password could not be empty"));
+
         var passwordHash = _passwordHasher.Generate(password);
         
-        await _userRepository.UpdatePasswordAsync(userId, passwordHash, ct);
-        
+        var result = await _userRepository.UpdatePasswordAsync(userId, passwordHash, ct);
+
+        if (!result)
+        {
+            _logger.LogWarning($"for user {userId} password could not be changed , might it not exist");
+
+            return ApplicationResultDto<Guid>.FailureNoContent(ResultStatus.ServerError);
+        }
+
         _logger.LogInformation($"user {userId} password changed");
         
         return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> UpdateCurrentUserPassword(PasswordChangeDto dto,CancellationToken ct)
+    {
+        var user = await _userRepository.GetByIdAsync(dto.UserId, ct);
+        
+        if (user == null) 
+            throw new UnauthorizedAccessException("Authenticated user was not found.");
+
+        if (_passwordHasher.Verify(dto.OldPassword, user.PasswordHash))
+            return await UpdateUserPassword(dto.UserId, dto.NewPassword, ct);
+        else 
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError, 
+                ErrorResponseHelper.ToDictionary("password", "old password is invalid"));
     }
     
     public async Task<ApplicationResultDto<List<User>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct)

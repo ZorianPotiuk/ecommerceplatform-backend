@@ -78,12 +78,14 @@ public class UserRepository : IUserRepository
                 ct);
     }
     
-    public async Task UpdatePasswordAsync(Guid userId , string newHashPassword, CancellationToken ct = default)
+    public async Task<bool> UpdatePasswordAsync(Guid userId , string newHashPassword, CancellationToken ct = default)
     {
-        await _context.Users
+        var affectedRows = await _context.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(u =>
                 u.SetProperty(p => p.PasswordHash, newHashPassword), ct);
+        
+        return affectedRows > 0;
     }
 
     public async Task<bool> CloseAsync(Guid userId, CancellationToken ct = default)
