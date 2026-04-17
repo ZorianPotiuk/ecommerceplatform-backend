@@ -21,9 +21,8 @@ public class JwtProvider : IJwtProvider
     {
         Claim[] claims = 
         [
-            new("userId",user.Id.ToString()),
-            new(ClaimTypes.Role,user.UserRole.ToString()),
-            new("userId",user.Id.ToString())
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Role, user.UserRole.ToString())
         ]; 
         
         var signingCredentials = new SigningCredentials

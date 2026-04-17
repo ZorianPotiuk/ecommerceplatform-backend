@@ -45,13 +45,13 @@ public static class ApiExtensions
         service.AddAuthorization(
             options =>
             {
-                options.AddPolicy("AdminOnly", policy =>
+                options.AddPolicy(AppPolicy.AdminPolicy, policy =>
                     policy.RequireRole(AppRoles.Administrator));
 
-                options.AddPolicy("StaffOnly", policy =>
+                options.AddPolicy(AppPolicy.StaffPolicy, policy =>
                     policy.RequireRole(AppRoles.Administrator, AppRoles.Employee));
 
-                options.AddPolicy("AnyActiveUser", policy =>
+                options.AddPolicy(AppPolicy.ActiveUserPolicy, policy =>
                     policy.RequireRole(
                         AppRoles.Customer,
                         AppRoles.Employee,

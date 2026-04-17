@@ -1,4 +1,6 @@
-﻿using ECommercePlatform.Logic.Dtos;
+﻿using ECommercePlatform.Api.Auth;
+using ECommercePlatform.Api.Extensions;
+using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Services.Users;
 using Microsoft.AspNetCore.Mvc;
 using ECommercePlatform.Api.Mappings;
@@ -20,7 +22,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateDto userCreateRequest, CancellationToken ct)
     {
         var result = await _userService.Create(userCreateRequest, ct);
@@ -29,7 +31,7 @@ public class UsersController : ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
         var result = await _userService.GetUsers(ct);
@@ -38,7 +40,7 @@ public class UsersController : ControllerBase
     }
     
     [HttpPost("filtered")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> GetWithFilters([FromBody] UsersFiltersDto request,CancellationToken ct)
     {
         var result = await _userService.GetUsersWithFilters(request, ct);
@@ -47,7 +49,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("close")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Close([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.CloserUser(request, ct);
@@ -56,7 +58,7 @@ public class UsersController : ControllerBase
     } 
     
     [HttpPost("open")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Open([FromBody] IdDto request,CancellationToken ct)
     {
         var result = await _userService.OpenUser(request, ct);
@@ -64,8 +66,8 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
-    [AllowAnonymous]
     [HttpPost("signin")]
+    [AllowAnonymous]
     public async Task<IActionResult> SignIn([FromBody] LoginDto request,CancellationToken ct)
     {
         var result = await _userService.SignIn(request,ct);
@@ -82,8 +84,8 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
-    [AllowAnonymous]
     [HttpPost("signup")]
+    [AllowAnonymous]
     public async Task<IActionResult> SignUp([FromBody] SignUpDto signUpDto, CancellationToken ct)
     {
         var result = await _userService.SignUp(signUpDto, ct);
@@ -92,7 +94,7 @@ public class UsersController : ControllerBase
     }
     
     [HttpPatch]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Update([FromBody] UserUpdateDto request, CancellationToken ct)
     {
         var result = await _userService.UpdateUser(request,ct);
@@ -100,8 +102,21 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
+    [HttpPatch("profile")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> Update([FromBody] UpdateMyProfileRequest request, CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+        
+        var dto = UserRequestMapper.ToDto(userId, request);
+        
+        var result = await _userService.UpdateUser(dto,ct);
+
+        return ApiResultMapper.ToActionResult(this,result);
+    }
+    
     [HttpPatch("password")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Update([FromBody] AdminPasswordChangeRequest request, CancellationToken ct)
     {
         var result = await _userService.ChangeUserPassword(request.UserId,request.Password, ct);
@@ -109,8 +124,8 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [Authorize]
     [HttpPost("logout")]
+    [Authorize]
     public IActionResult Logout()
     {
         Response.Cookies.Delete("Nice-cookies");
