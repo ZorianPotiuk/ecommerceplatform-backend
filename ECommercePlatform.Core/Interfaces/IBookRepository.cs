@@ -12,6 +12,6 @@ public interface IBookRepository
     Task<(Book Book, Product Product)?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<List<(Book Book, Product Product)>> GetAllByFiltersAsync
         (BookFilters bookFilters , ProductFilters productFilters, CancellationToken ct = default);
-    Task<List<Product>> GetProductsbyFiltersAsync(
+    Task<List<Product>> GetProductsByFiltersAsync(
         BookFilters bookFilters, ProductFilters productFilters, CancellationToken ct = default);
 }

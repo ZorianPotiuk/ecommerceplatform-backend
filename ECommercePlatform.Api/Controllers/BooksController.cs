@@ -1,6 +1,8 @@
-﻿using ECommercePlatform.Api.Mappings;
+﻿using ECommercePlatform.Api.Auth;
+using ECommercePlatform.Api.Mappings;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Services.Products.Books;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommercePlatform.Api.Controllers;
@@ -17,6 +19,7 @@ public class BooksController : Controller
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var result = await _bookService.GetById(id, ct);
@@ -25,6 +28,7 @@ public class BooksController : Controller
     }
 
     [HttpPost]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
     public async Task<IActionResult> Create([FromForm] BookCreateDto request, CancellationToken ct)
     {
         var result = await _bookService.Create(request, ct);
@@ -33,6 +37,7 @@ public class BooksController : Controller
     }
 
     [HttpPost("filtered")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
     public async Task<IActionResult> GetByFilters([FromBody] BookWithProductFiltersDto request, CancellationToken ct)
     {
         var result = await _bookService.GetWithFiltersAsync(request, ct);
@@ -41,6 +46,7 @@ public class BooksController : Controller
     }
 
     [HttpPatch]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
     public async Task<IActionResult> Update([FromBody] BookUpdateDto request, CancellationToken ct)
     {
         var result = await _bookService.UpdateAsync(request, ct);
@@ -49,6 +55,7 @@ public class BooksController : Controller
     }
 
     [HttpPatch("{bookId:guid}/genres")]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
     public async Task<IActionResult> AddGenre(Guid bookId, [FromQuery] string genre, CancellationToken ct)
     {
         var result = await _bookService.AddGenreAsync(bookId, genre, ct);
@@ -57,6 +64,7 @@ public class BooksController : Controller
     }
 
     [HttpDelete("{bookId:guid}/genres")]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
     public async Task<IActionResult> DeleteGenre(Guid bookId, [FromQuery] string genre, CancellationToken ct)
     {
         var result = await _bookService.DeleteGenreAsync(bookId, genre, ct);

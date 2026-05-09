@@ -107,7 +107,7 @@ public class BookService : IBookService
             ? ProductFiltersMapping.ToFilters(dto.ProductFilters)
             : new ProductFilters();
 
-        var products = await _bookRepository.GetProductsbyFiltersAsync(
+        var products = await _bookRepository.GetProductsByFiltersAsync(
             bookFilters, productFilters, ct);
 
         _logger.LogInformation("trying to get books with combined book and product filters");

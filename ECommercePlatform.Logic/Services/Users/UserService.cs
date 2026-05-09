@@ -61,9 +61,7 @@ public class UserService : IUserService
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, ct);
 
-        if (user is not null 
-            && _passwordHasher.Verify(request.Password, user.PasswordHash) 
-            && user.IsActive)
+        if (user is { IsActive: true } && _passwordHasher.Verify(request.Password, user.PasswordHash))
         {
             _logger.LogInformation($"User {user.Id} login successful");
 
@@ -75,7 +73,7 @@ public class UserService : IUserService
         {
             _logger.LogWarning($"failed login with email {request.Email}.");
             return ApplicationResultDto<string>.Failure(ResultStatus.Unauthorized,
-                ErrorResponseHelper.ToDictionary("general", "Invalid credentials"));
+                ErrorResponseHelper.ToDictionary("general", "Failed login attempt "));
         }
     }
 

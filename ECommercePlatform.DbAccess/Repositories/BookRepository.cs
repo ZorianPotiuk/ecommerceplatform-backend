@@ -113,7 +113,7 @@ public class BookRepository : IBookRepository
             .ToList();
     }
     
-    public async Task<List<Product>> GetProductsbyFiltersAsync(
+    public async Task<List<Product>> GetProductsByFiltersAsync(
         BookFilters bookFilters, ProductFilters productFilters, CancellationToken ct = default)
     {
         var productEntities = await _context.Books
