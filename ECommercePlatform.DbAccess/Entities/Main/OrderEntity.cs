@@ -14,4 +14,6 @@ public sealed class OrderEntity
     public OrderStatus Status { get; set; }
     public ICollection<ItemSnapshotEntity> ItemSnapshotEntities { get; set; } = new List<ItemSnapshotEntity>();
     public DeliveryInfoSnapshotEntity DeliveryInfoSnapshotEntity { get; set; } = null!;
+    public PaymentInfoSnapshotEntity PaymentInfoSnapshotEntity { get; set; } = null!;
+    
 }

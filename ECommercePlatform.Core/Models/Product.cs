@@ -75,7 +75,7 @@ public class Product
 
         if (Dimensions.ExceedOne(dimensions, MaxDimensionsMillimetersValues))
             errors.Add(new Error(Code: "product.dimensions_millimeters.invalid_dimension",
-                Message: $"Dimension exceed alloved values : length - {MaxDimensionsMillimetersValues.Length},Width - {MaxDimensionsMillimetersValues.Width},height - {MaxDimensionsMillimetersValues.Height}",
+                Message: $"Dimension exceed allowed values : length - {MaxDimensionsMillimetersValues.Length},Width - {MaxDimensionsMillimetersValues.Width},height - {MaxDimensionsMillimetersValues.Height}",
                 Field: nameof(dimensions)));
     }
 

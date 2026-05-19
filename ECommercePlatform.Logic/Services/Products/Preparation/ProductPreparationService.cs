@@ -48,7 +48,7 @@ public class ProductPreparationService : IProductPreparationService
 
         _logger.LogInformation("product image saved for product {ProductId} at {ImagePath}",
             product.Id, savedImagePath);
-
+ 
         if (!product.AddImageUrl(savedImagePath))
         {
             await _imageStorageService.DeleteAsync(savedImagePath, ct);

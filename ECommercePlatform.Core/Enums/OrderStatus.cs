@@ -2,9 +2,8 @@
 
 public enum OrderStatus
 {
-    Created = 1,      
-    Paid = 2,         
-    InDelivery = 3,   
-    Completed = 4,    
-    Cancelled = 5
+    Paid = 1,         
+    InDelivery = 2,   
+    Completed = 3,    
+    Cancelled = 4
 }

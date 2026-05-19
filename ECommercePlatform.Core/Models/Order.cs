@@ -14,18 +14,37 @@ public class Order
     public DateTime CreationTime { get; }
     public OrderStatus Status { get; }
     public DeliveryInfoSnapshot DeliveryInfoSnapshot { get; }
-
+    public PaymentInfoSnapshot PaymentSnapshot { get; }
+    
     private ItemSnapshot[] _itemsSnapshots;
 
     public static Result<Order, IReadOnlyList<Error>> Create(
-    Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice,
-    DateTime creatinTime, OrderStatus status, DeliveryInfoSnapshot deliverySnapshot)
+    Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice, DateTime creationTime, 
+    OrderStatus status, DeliveryInfoSnapshot deliverySnapshot , PaymentInfoSnapshot paymentSnapshot)
+    {
+        var errors = ValidateConsistency(
+            id, userId, itemsSnapshots, finalPrice, creationTime, status, deliverySnapshot, paymentSnapshot);
+        
+        if (errors.Any)
+            return Result.Failure<Order, IReadOnlyList<Error>>(errors.Items);
+
+        var snapshotsCopy = itemsSnapshots.ToArray();
+
+        var order = new Order(id, userId, snapshotsCopy, finalPrice, creationTime, status, deliverySnapshot!, paymentSnapshot!);
+        return Result.Success<Order, IReadOnlyList<Error>>(order);
+    }
+
+    public static ErrorList ValidateConsistency(
+        Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice, DateTime creationTime,
+        OrderStatus status, DeliveryInfoSnapshot deliverySnapshot, PaymentInfoSnapshot paymentSnapshot)
     {
         var errors = new ErrorList();
 
         bool isValidItemsSnapshots = IsValidItemsSnapshots(itemsSnapshots, errors);
+        
+        var isValidDeliverySnapshot = deliverySnapshot is not null;
 
-        ValidateCreationTime(creatinTime,errors);
+        ValidateCreationTime(creationTime,errors);
 
         if (id == Guid.Empty)
             errors.Add(new Error(Code: "order.id.empty", Message: "Id is required", Field: nameof(id)));
@@ -33,22 +52,19 @@ public class Order
         if (userId == Guid.Empty)
             errors.Add(new Error(Code: "order.user_id.empty", Message: "UserId is required", Field: nameof(userId)));
 
-        if (isValidItemsSnapshots)
-            ValidateFinalPrice(itemsSnapshots, finalPrice, errors);
+        if (!isValidDeliverySnapshot)
+            errors.Add(new Error(Code: "order.delivery_snapshot.empty", Message: "DeliverySnapshot is required", Field: nameof(deliverySnapshot)));
+        
+        if (isValidItemsSnapshots && isValidDeliverySnapshot)
+            ValidateFinalPrice(itemsSnapshots, finalPrice,deliverySnapshot.DeliveryPrice ,errors);
 
         if (!Enum.IsDefined(status))
             errors.Add(new Error(Code: "order.status.non_existent_value", Message: "Non existent order status", Field: nameof(status)));
+        
+        if (paymentSnapshot is null)
+            errors.Add(new Error(Code: "order.payment_snapshot.empty", Message: "PaymentSnapshot is required", Field: nameof(PaymentSnapshot)));
 
-        if (deliverySnapshot is null)
-            errors.Add(new Error(Code: "order.delivery_snapshot.empty", Message: "DeliverySnapshot is required", Field: nameof(deliverySnapshot)));
-
-        if (errors.Any)
-            return Result.Failure<Order, IReadOnlyList<Error>>(errors.Items);
-
-        var snapshotsCopy = itemsSnapshots.ToArray();
-
-        var order = new Order(id, userId, snapshotsCopy, finalPrice, creatinTime, status, deliverySnapshot);
-        return Result.Success<Order, IReadOnlyList<Error>>(order);
+        return errors;
     }
 
     private static bool IsValidItemsSnapshots(ItemSnapshot[]? itemsSnapshots, ErrorList errors)
@@ -70,7 +86,7 @@ public class Order
         return true;
     }
 
-    private static void ValidateFinalPrice(ItemSnapshot[] itemsSnapshots, decimal finalPrice, ErrorList errors)
+    private static void ValidateFinalPrice(ItemSnapshot[] itemsSnapshots, decimal finalPrice, decimal deliveryPrice , ErrorList errors )
     {
         if (finalPrice <= 0)
         {
@@ -79,7 +95,7 @@ public class Order
             return;
         }
 
-        var expectedPrice = itemsSnapshots.Sum(x => x.TotalPrice);
+        var expectedPrice = itemsSnapshots.Sum(x => x.TotalPrice) + deliveryPrice ;
 
         if (finalPrice != expectedPrice)
         {
@@ -87,31 +103,32 @@ public class Order
         }
     }
 
-    private static void ValidateCreationTime(DateTime creatinTime, ErrorList errors)
+    private static void ValidateCreationTime(DateTime creationTime, ErrorList errors)
     {
-        if (creatinTime == default)
+        if (creationTime == default)
         {
-            errors.Add(new Error(Code: "order.creation_time.empty", Message: "CreationTime is required", Field: nameof(creatinTime)));
+            errors.Add(new Error(Code: "order.creation_time.empty", Message: "CreationTime is required", Field: nameof(creationTime)));
             return;
         }
 
         var nowUtc = DateTime.UtcNow;
 
-        if (creatinTime > nowUtc)
+        if (creationTime > nowUtc)
         {
-            errors.Add(new Error(Code: "order.creation_time.in_future", Message: "CreationTime can't be in the future", Field: nameof(creatinTime)));
+            errors.Add(new Error(Code: "order.creation_time.in_future", Message: "CreationTime can't be in the future", Field: nameof(creationTime)));
         }
     }
 
-    private Order(Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice,
-        DateTime creatinTime, OrderStatus status, DeliveryInfoSnapshot deliverySnapshot)
+    private Order(Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice, DateTime creationTime, 
+        OrderStatus status, DeliveryInfoSnapshot deliverySnapshot ,PaymentInfoSnapshot paymentSnapshot)
     {
         Id = id;
         UserId = userId;
         _itemsSnapshots = itemsSnapshots;
         FinalPrice = finalPrice;
-        CreationTime = creatinTime;
+        CreationTime = creationTime;
         Status = status;
         DeliveryInfoSnapshot = deliverySnapshot;
+        PaymentSnapshot = paymentSnapshot;
     }
 }

@@ -20,8 +20,7 @@ public class DeliveryInfoSnapshot : ValueObject
         PhoneNumber recipientPhoneNumber, decimal deliveryPrice, DateOnly? estimatedDeliveryDateUtc, Address? address, PickupPointCode? pickupPointCode)
     {
         var errors = new ErrorList();
-
-        recipientName ??= string.Empty;
+        
         ValidateRecipientName(recipientName, errors);
 
         ValidateEstimatedDeliveryDate(estimatedDeliveryDateUtc, errors);
@@ -110,6 +109,7 @@ public class DeliveryInfoSnapshot : ValueObject
         yield return DeliveryMethod;
         yield return RecipientName;
         yield return RecipientPhoneNumber;
+        yield return DeliveryPrice;
         yield return EstimatedDeliveryDateUtc;
         yield return Address;
         yield return PickupPointCode;

@@ -9,7 +9,7 @@ namespace ECommercePlatform.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BooksController : Controller
+public class BooksController : ControllerBase
 {
     private readonly IBookService _bookService;
 

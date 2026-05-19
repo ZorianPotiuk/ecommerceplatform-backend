@@ -47,12 +47,12 @@ public class ProductRepository : IProductRepository
     
     public async Task<List<Product>> GetAllByNameAsync(string name, CancellationToken cancellationToken = default)
     {
-        var products = await _context.Products
+        var products =  _context.Products
             .AsNoTracking()
-            .Where(p => EF.Functions.ILike(p.Name, $"%{name}%"))
-            .ToListAsync(cancellationToken);
+            .Where(p => EF.Functions.ILike(p.Name, $"%{name}%"));
+          //  .ToListAsync(cancellationToken);
 
-        return products.Select(p => p.ToDomain()).ToList();
+        return await products.Select(p => p.ToDomain()).ToListAsync(cancellationToken);
     }
     
     public async Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default)

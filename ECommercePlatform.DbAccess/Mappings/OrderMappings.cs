@@ -20,7 +20,8 @@ public static class OrderMappings
                 DeliveryInfoSnapshotEntity = model.DeliveryInfoSnapshot.ToEntity(),
                 ItemSnapshotEntities = model.ItemsSnapshots
                     .Select(x => x.ToEntity())
-                    .ToList()
+                    .ToList(),
+                PaymentInfoSnapshotEntity = model.PaymentSnapshot.ToEntity()
             };
     }
 
@@ -29,6 +30,8 @@ public static class OrderMappings
         ArgumentNullException.ThrowIfNull(entity);
 
         var deliverySnapshot = entity.DeliveryInfoSnapshotEntity.ToDomain();
+
+        var paymentInfoSnapshot = entity.PaymentInfoSnapshotEntity.ToDomain();
 
         var items = entity.ItemSnapshotEntities
             .Select(x => x.ToDomain())
@@ -41,7 +44,8 @@ public static class OrderMappings
             entity.FinalPrice,
             entity.CreationTime,
             entity.Status,
-            deliverySnapshot);
+            deliverySnapshot,
+            paymentInfoSnapshot);
 
         if (orderResult.IsFailure)
             throw new InvalidStoredDataException(nameof(Order), orderResult.Error, entity.Id);
