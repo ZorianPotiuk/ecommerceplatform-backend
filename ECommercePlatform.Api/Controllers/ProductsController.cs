@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ECommercePlatform.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ProductsController : ControllerBase
 {

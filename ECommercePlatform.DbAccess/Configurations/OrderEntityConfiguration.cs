@@ -2,6 +2,7 @@
 using ECommercePlatform.Core.ValueObjects;
 using ECommercePlatform.DbAccess.Entities.Main;
 using ECommercePlatform.DbAccess.Extensions;
+using ECommercePlatform.DbAccess.Mappings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -29,12 +30,18 @@ internal class OrderEntityConfiguration : IEntityTypeConfiguration<OrderEntity>
         const string apartmentColumnName = "Apartment";
         const string additionalInfoColumnName = "AdditionalInfo";
 
+        const string paymentProviderColumnName = "PaymentProvider";
+        const string transactionIdColumnName = "TransactionId";
+        const string paidAtUtcColumnName = "PaidAtUtc";
+        const string currencyColumnName = "Currency";
+        
         const decimal minPrice = 0.01m;
 
         builder.ToTable(OrderEntity.TableName, t =>
         {
             t.HasAllowedEnumValues<OrderEntity, OrderStatus>(statusColumnName);
             t.HasMinValue(finalPriceColumnName, minPrice);
+            t.HasAllowedEnumValues<OrderEntity, PaymentProvider>(paymentProviderColumnName);
             t.HasAllowedEnumValues<OrderEntity, DeliveryMethod>(deliveryMethodColumnName);
             t.HasMinValue(deliveryPriceColumnName, minPrice);
 
@@ -91,6 +98,14 @@ internal class OrderEntityConfiguration : IEntityTypeConfiguration<OrderEntity>
             .HasForeignKey(o => o.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Property(o => o.TransactionId)
+            .HasColumnName(transactionIdColumnName)
+            .HasMaxLength(PaymentInfoSnapshot.MaxTransactionIdLength)
+            .IsRequired();
+        
+        builder.HasIndex(x => x.TransactionId)
+            .IsUnique();
+        
         builder.ComplexProperty(o => o.DeliveryInfoSnapshotEntity, db =>
         {
             db.Property(d => d.DeliveryMethod)
@@ -150,5 +165,26 @@ internal class OrderEntityConfiguration : IEntityTypeConfiguration<OrderEntity>
                     .HasMaxLength(Address.MaxAdditionalInfoLength);
             });
         });
+
+        builder.ComplexProperty(o => o.PaymentInfoSnapshotEntity, pd =>
+            {
+                pd.Property(p => p.PaymentProvider)
+                    .HasColumnName(paymentProviderColumnName)
+                    .HasConversion<int>()
+                    .IsRequired();
+
+                pd.Property(p => p.PaidAtUtc)
+                    .HasColumnName(paidAtUtcColumnName)
+                    .IsRequired();
+
+                pd.Property(p => p.Currency)
+                    .HasColumnName(currencyColumnName)
+                    .HasMaxLength(PaymentInfoSnapshot.CurrencyLength)
+                    .IsRequired();
+                
+            }
+        );
+        
+        
     }
 }

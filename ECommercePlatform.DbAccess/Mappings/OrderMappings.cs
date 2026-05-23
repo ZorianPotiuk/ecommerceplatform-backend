@@ -21,7 +21,8 @@ public static class OrderMappings
                 ItemSnapshotEntities = model.ItemsSnapshots
                     .Select(x => x.ToEntity())
                     .ToList(),
-                PaymentInfoSnapshotEntity = model.PaymentSnapshot.ToEntity()
+                PaymentInfoSnapshotEntity = model.PaymentSnapshot.ToEntity(),
+                TransactionId = model.PaymentSnapshot.TransactionId
             };
     }
 
@@ -31,7 +32,7 @@ public static class OrderMappings
 
         var deliverySnapshot = entity.DeliveryInfoSnapshotEntity.ToDomain();
 
-        var paymentInfoSnapshot = entity.PaymentInfoSnapshotEntity.ToDomain();
+        var paymentInfoSnapshot = entity.PaymentInfoSnapshotEntity.ToDomain(entity.TransactionId);
 
         var items = entity.ItemSnapshotEntities
             .Select(x => x.ToDomain())

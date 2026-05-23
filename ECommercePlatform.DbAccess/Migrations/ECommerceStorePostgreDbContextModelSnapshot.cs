@@ -152,6 +152,12 @@ namespace ECommercePlatform.DbAccess.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("Status");
 
+                    b.Property<string>("TransactionId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("TransactionId");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
@@ -231,7 +237,29 @@ namespace ECommercePlatform.DbAccess.Migrations
                                 });
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "PaymentInfoSnapshotEntity", "ECommercePlatform.DbAccess.Entities.Main.OrderEntity.PaymentInfoSnapshotEntity#PaymentInfoSnapshotEntity", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("Currency");
+
+                            b1.Property<DateTime>("PaidAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("PaidAtUtc");
+
+                            b1.Property<int>("PaymentProvider")
+                                .HasColumnType("integer")
+                                .HasColumnName("PaymentProvider");
+                        });
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TransactionId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -245,7 +273,9 @@ namespace ECommercePlatform.DbAccess.Migrations
 
                             t.HasCheckConstraint("CK_Orders_FinalPrice_MinValue", "\"FinalPrice\" >= 0.01");
 
-                            t.HasCheckConstraint("CK_Orders_Status_Valid", "\"Status\" IN (1, 2, 3, 4, 5)");
+                            t.HasCheckConstraint("CK_Orders_PaymentProvider_Valid", "\"PaymentProvider\" IN (1)");
+
+                            t.HasCheckConstraint("CK_Orders_Status_Valid", "\"Status\" IN (1, 2, 3, 4)");
                         });
                 });
 

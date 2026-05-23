@@ -13,16 +13,15 @@ public static class PaymentInfoSnapshotMappings
             : new PaymentInfoSnapshotEntity
         {
             PaymentProvider = paymentInfoSnapshot.PaymentProvider,
-            TransactionId = paymentInfoSnapshot.TransactionId,
             PaidAtUtc = paymentInfoSnapshot.PaidAtUtc,
             Currency = paymentInfoSnapshot.Currency
         };
     }
 
-    public static PaymentInfoSnapshot ToDomain(this PaymentInfoSnapshotEntity entity)
+    public static PaymentInfoSnapshot ToDomain(this PaymentInfoSnapshotEntity entity , string transactionId)
     {
         var result = PaymentInfoSnapshot.Create(
-            entity.PaymentProvider, entity.TransactionId, entity.PaidAtUtc, entity.Currency);
+            entity.PaymentProvider, transactionId, entity.PaidAtUtc, entity.Currency);
 
         if (result.IsFailure)
             throw new InvalidStoredValueException(nameof(PaymentInfoSnapshot), result.Error);

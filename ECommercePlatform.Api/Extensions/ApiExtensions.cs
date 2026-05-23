@@ -49,12 +49,12 @@ public static class ApiExtensions
                     policy.RequireRole(AppRoles.Administrator));
 
                 options.AddPolicy(AppPolicy.StaffPolicy, policy =>
-                    policy.RequireRole(AppRoles.Administrator, AppRoles.Employee));
+                    policy.RequireRole(AppRoles.Administrator, AppRoles.Employer));
 
                 options.AddPolicy(AppPolicy.ActiveUserPolicy, policy =>
                     policy.RequireRole(
                         AppRoles.Customer,
-                        AppRoles.Employee,
+                        AppRoles.Employer,
                         AppRoles.Administrator));
             });
     }
