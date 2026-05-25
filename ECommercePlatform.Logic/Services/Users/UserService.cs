@@ -1,6 +1,4 @@
-﻿using System.Diagnostics;
-using CSharpFunctionalExtensions;
-using ECommercePlatform.Core.Enums;
+﻿using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
 using ECommercePlatform.Core.Results;
@@ -21,8 +19,8 @@ public class UserService : IUserService
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtProvider _jwtProvider;
 
-    public UserService(IUserRepository userRepository, ILogger<UserService> logger ,
-        IPasswordHasher passwordHasher , IJwtProvider jwtProvider)
+    public UserService(IUserRepository userRepository, ILogger<UserService> logger,
+        IPasswordHasher passwordHasher, IJwtProvider jwtProvider)
     {
         _userRepository = userRepository;
         _logger = logger;
@@ -39,7 +37,7 @@ public class UserService : IUserService
                 ErrorResponseHelper.ToDictionary("email", "User with this email already exists"));
 
         userCreateRequest = userCreateRequest with { Password = _passwordHasher.Generate(userCreateRequest.Password) };
-        
+
         var userResult = UserFactory.Create(userCreateRequest);
 
         if (userResult.IsFailure)
@@ -66,7 +64,7 @@ public class UserService : IUserService
             _logger.LogInformation($"User {user.Id} login successful");
 
             var token = _jwtProvider.GenerateToken(user);
-            
+
             return ApplicationResultDto<string>.Success(token, ResultStatus.SuccessOk);
         }
         else
@@ -92,22 +90,22 @@ public class UserService : IUserService
         var result = await Create(userCreate, ct);
 
         return result.IsSuccess ?
-            ApplicationResultDto<Guid>.SuccessNoContent() : result ;
+            ApplicationResultDto<Guid>.SuccessNoContent() : result;
 
     }
 
     public async Task<ApplicationResultDto<List<User>>> GetUsers(CancellationToken ct)
     {
         var users = await _userRepository.GetAllAsync(ct);
-        
+
         _logger.LogInformation("get all users");
-        
+
         return users.Count == 0 ?
             ApplicationResultDto<List<User>>.SuccessNoContent() :
-            ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
+            ApplicationResultDto<List<User>>.Success(users, ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> UpdateUserStatus(IdDto request,bool newStatus, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateUserStatus(IdDto request, bool newStatus, CancellationToken ct)
     {
         var user = await _userRepository.GetByIdAsync(request.Id, ct);
 
@@ -115,12 +113,12 @@ public class UserService : IUserService
             return ApplicationResultDto<Guid>.Failure(
                 ResultStatus.NotFound,
                 ErrorResponseHelper.ToDictionary("User.NotFound", "User was not found."));
-        
+
         await _userRepository.UpdateActivityAsync(request.Id, newStatus, ct);
 
         return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
     }
-    
+
     public async Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid userId, string password, CancellationToken ct)
     {
         if (String.IsNullOrWhiteSpace(password))
@@ -128,7 +126,7 @@ public class UserService : IUserService
                 ErrorResponseHelper.ToDictionary("password", "password could not be empty"));
 
         var passwordHash = _passwordHasher.Generate(password);
-        
+
         var result = await _userRepository.UpdatePasswordAsync(userId, passwordHash, ct);
 
         if (!result)
@@ -139,69 +137,69 @@ public class UserService : IUserService
         }
 
         _logger.LogInformation($"user {userId} password changed");
-        
+
         return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> UpdateCurrentUserPassword(PasswordChangeDto dto,CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateCurrentUserPassword(PasswordChangeDto dto, CancellationToken ct)
     {
         var user = await _userRepository.GetByIdAsync(dto.UserId, ct);
-        
-        if (user == null) 
+
+        if (user == null)
             throw new UnauthorizedAccessException("Authenticated user was not found.");
 
         if (_passwordHasher.Verify(dto.OldPassword, user.PasswordHash))
             return await UpdateUserPassword(dto.UserId, dto.NewPassword, ct);
-        else 
-            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError, 
+        else
+            return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError,
                 ErrorResponseHelper.ToDictionary("password", "old password is invalid"));
     }
-    
+
     public async Task<ApplicationResultDto<List<User>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct)
     {
         var validResult = ValidateFilters(request);
         if (validResult.Any)
             return ApplicationResultDto<List<User>>
                 .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(validResult.Items));
-        
+
         var filters = UsersFiltersMapping.ToFilters(request);
-        
+
         var users = await _userRepository.GetByFiltersAsync(filters, ct);
-        
+
         _logger.LogInformation("Retrieved {UsersCount} users with filters.", users.Count);
-        
+
         return users.Count == 0 ?
             ApplicationResultDto<List<User>>.SuccessNoContent() :
-            ApplicationResultDto<List<User>>.Success(users,ResultStatus.SuccessOk);
+            ApplicationResultDto<List<User>>.Success(users, ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> UpdateUser( UserUpdateDto userUpdateDto, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateUser(UserUpdateDto userUpdateDto, CancellationToken ct)
     {
-        var userToUpdate = await _userRepository.GetByIdAsync(userUpdateDto.UserId , ct);
+        var userToUpdate = await _userRepository.GetByIdAsync(userUpdateDto.UserId, ct);
 
-         _logger.LogInformation("try get user {UserId}",userUpdateDto.UserId);
+        _logger.LogInformation("try get user {UserId}", userUpdateDto.UserId);
 
-         if (userToUpdate is null)
-             return ApplicationResultDto<Guid>
-             .Failure(ResultStatus.NotFound, 
-                 ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "not fount user with this id."));
-         
-         var userToUpdateResult = UserFactory.BuildUpdated(userToUpdate, userUpdateDto);
+        if (userToUpdate is null)
+            return ApplicationResultDto<Guid>
+            .Failure(ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "not fount user with this id."));
 
-         if (userToUpdateResult.IsFailure)
-         {
-             _logger.LogWarning("User update failed due to validation errors.");
-             return ApplicationResultDto<Guid>
-                 .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(userToUpdateResult.Error));
-         }
+        var userToUpdateResult = UserFactory.BuildUpdated(userToUpdate, userUpdateDto);
 
-         await _userRepository.UpdateAsync(userToUpdateResult.Value, ct);
-         
-         _logger.LogInformation("user {userId} successful updated",userToUpdateResult.Value.Id);
-         
+        if (userToUpdateResult.IsFailure)
+        {
+            _logger.LogWarning("User update failed due to validation errors.");
+            return ApplicationResultDto<Guid>
+                .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(userToUpdateResult.Error));
+        }
+
+        await _userRepository.UpdateAsync(userToUpdateResult.Value, ct);
+
+        _logger.LogInformation("user {userId} successful updated", userToUpdateResult.Value.Id);
+
         return ApplicationResultDto<Guid>.Success(userToUpdateResult.Value.Id, ResultStatus.SuccessOk);
     }
-    
+
     private static ErrorList ValidateFilters(UsersFiltersDto filtersDto)
     {
         var errors = new ErrorList();
@@ -227,8 +225,8 @@ public class UserService : IUserService
 
         return errors;
     }
-    
-    private static void ValidateString( string? value, string code, string message, ErrorList errors)
+
+    private static void ValidateString(string? value, string code, string message, ErrorList errors)
     {
         if (value is not null && string.IsNullOrWhiteSpace(value))
         {

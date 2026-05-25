@@ -15,4 +15,5 @@ public sealed class ProductEntity
     public int WeightGrams { get; set; }
     public DimensionsEntity DimensionsMillimetersEntity { get; set; } = null!;
     public string? ImageUrl { get; set; }
+    public ICollection<ProductReservationEntity> Reservations { get; set; } = [];
 }

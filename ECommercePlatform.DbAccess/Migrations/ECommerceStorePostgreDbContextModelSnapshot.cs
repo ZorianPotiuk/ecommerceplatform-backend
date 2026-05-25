@@ -352,6 +352,42 @@ namespace ECommercePlatform.DbAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.ProductReservationEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ExpiresAtUtc");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("OrderId");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ProductId");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("Quantity");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId", "ExpiresAtUtc");
+
+                    b.ToTable("ProductReservations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductReservations_Quantity_MinValue", "\"Quantity\" >= 1");
+                        });
+                });
+
             modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -491,6 +527,17 @@ namespace ECommercePlatform.DbAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.ProductReservationEntity", b =>
+                {
+                    b.HasOne("ECommercePlatform.DbAccess.Entities.Main.ProductEntity", "Product")
+                        .WithMany("Reservations")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.BookEntity", b =>
                 {
                     b.Navigation("GenresEntity");
@@ -499,6 +546,11 @@ namespace ECommercePlatform.DbAccess.Migrations
             modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.OrderEntity", b =>
                 {
                     b.Navigation("ItemSnapshotEntities");
+                });
+
+            modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.ProductEntity", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }

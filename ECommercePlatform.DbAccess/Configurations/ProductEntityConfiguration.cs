@@ -34,6 +34,11 @@ internal class ProductEntityConfiguration : IEntityTypeConfiguration<ProductEnti
         } 
         ).HasKey(p => p.Id);
 
+        builder.HasMany(p => p.Reservations)
+               .WithOne(r => r.Product)
+               .HasForeignKey(r => r.ProductId)
+               .OnDelete(DeleteBehavior.Restrict);
+        
         builder.Property(p => p.Name)
                .IsRequired()
                .HasMaxLength(Product.MaxProductNameLength);

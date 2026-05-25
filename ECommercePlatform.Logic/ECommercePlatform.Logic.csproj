@@ -8,11 +8,11 @@
 
   <ItemGroup>
     <PackageReference Include="CSharpFunctionalExtensions" Version="3.7.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.5" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ECommercePlatform.Core\ECommercePlatform.Core.csproj" />
-    <ProjectReference Include="..\ECommercePlatform.DbAccess\ECommercePlatform.DbAccess.csproj" />
   </ItemGroup>
   
 </Project>
