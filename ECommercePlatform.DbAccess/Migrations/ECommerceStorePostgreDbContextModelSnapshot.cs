@@ -100,6 +100,27 @@ namespace ECommercePlatform.DbAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.FailedOrderFinalizationEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureDetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("FailureDetailsJson");
+
+                    b.Property<string>("PendingOrderJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("PendingOrderJson");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FailedOrderFinalizations", (string)null);
+                });
+
             modelBuilder.Entity("ECommercePlatform.DbAccess.Entities.Main.ItemSnapshotEntity", b =>
                 {
                     b.Property<Guid>("OrderId")

@@ -12,6 +12,8 @@ public sealed class ECommerceStorePostgreDbContext : DbContext
     internal DbSet<OrderEntity> Orders => Set<OrderEntity>();
     internal DbSet<ProductEntity> Products => Set<ProductEntity>();
     internal DbSet<BookEntity> Books => Set<BookEntity>();
+    internal DbSet<ProductReservationEntity> ProductReservations => Set<ProductReservationEntity>();
+    internal DbSet<FailedOrderFinalizationEntity> FailedOrderFinalizations => Set<FailedOrderFinalizationEntity>();
 
     public ECommerceStorePostgreDbContext(IConfiguration configuration)
     {
