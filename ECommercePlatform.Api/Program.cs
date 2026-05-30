@@ -2,6 +2,7 @@ using ECommercePlatform.Api.Extensions;
 using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess;
+using ECommercePlatform.DbAccess.DependencyInjection;
 using ECommercePlatform.DbAccess.Repositories;
 using ECommercePlatform.Infrastructure.Services.Images;
 using ECommercePlatform.Infrastructure.Services.Jwt;
@@ -34,7 +35,8 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
+//builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
+builder.Services.AddDbAccess();
 
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 

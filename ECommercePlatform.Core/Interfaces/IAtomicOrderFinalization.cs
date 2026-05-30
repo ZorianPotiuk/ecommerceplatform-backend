@@ -1,9 +1,9 @@
-﻿using ECommercePlatform.Core.Models;
-using ECommercePlatform.Core.Results;
+﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Models;
 
 namespace ECommercePlatform.Core.Interfaces;
 
 public interface IAtomicOrderFinalization
 {
-    Task<ErrorList> FinalizeOrderAsync(Order order, CancellationToken cancellationToken = default);
+    Task<Result> FinalizeOrderAsync(Order order, CancellationToken cancellationToken = default);
 }

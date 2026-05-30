@@ -1,13 +1,21 @@
-﻿using ECommercePlatform.Core.Interfaces;
+﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
-using ECommercePlatform.Core.Results;
 
 namespace ECommercePlatform.DbAccess.UnitOfWork.Transactions;
 
-public class PostgresAtomicOrderFinalization : IAtomicOrderFinalization
+internal class PostgresAtomicOrderFinalization : IAtomicOrderFinalization
 {
-    public Task<ErrorList> FinalizeOrderAsync(Order order, CancellationToken cancellationToken = default)
+    private readonly PostgresUnitOfWork _unitOfWork;
+
+    public PostgresAtomicOrderFinalization(PostgresUnitOfWork unitOfWork)
+    {
+        _unitOfWork = unitOfWork;
+    }
+    
+    public Task<Result> FinalizeOrderAsync(Order order, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }
+
 }

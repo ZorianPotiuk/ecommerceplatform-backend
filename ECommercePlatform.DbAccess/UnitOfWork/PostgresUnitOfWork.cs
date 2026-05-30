@@ -1,4 +1,4 @@
-﻿using ECommercePlatform.Core.Results;
+﻿using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
@@ -15,45 +15,32 @@ internal sealed class PostgresUnitOfWork
         _dbContext = dbContext;
     }
 
-    internal async Task<ErrorList> ExecuteAtomicallyAsync(
-        Func<ECommerceStorePostgreDbContext,CancellationToken, Task<ErrorList>> operation,
+    internal async Task<Result> ExecuteAtomicallyAsync(
+        Func<ECommerceStorePostgreDbContext,CancellationToken,Result> operation,
         CancellationToken ct = default)
     {
-        ErrorList errorList = new();
-        
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         try
         {
             _logger.LogInformation("PostgreSQL transaction started for atomic operation.");
             
-            errorList = await operation(_dbContext,ct);
+            operation(_dbContext, ct);
 
-            if (errorList.Any)
-            {
-                await TryRollbackAsync(transaction, ct);
-                
-                return errorList;
-            }
-            
             await _dbContext.SaveChangesAsync(ct);
             
             await transaction.CommitAsync(ct);
             
             _logger.LogInformation("PostgreSQL atomic operation committed successfully.");
-            
-            return errorList;
+
+            return Result.Success();
         }
         catch(Exception ex)
         {
             _logger.LogError(ex, "PostgreSQL atomic operation failed.");
             
             await TryRollbackAsync(transaction, ct);
-            
-            errorList.Add(new Error(
-                Code: "postgres.atomic_operation.failed",
-                Message: "PostgreSQL atomic operation failed."));
 
-            return errorList;
+            return Result.Failure("PostgreSQL atomic operation failed.");
         }
     }
     
