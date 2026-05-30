@@ -13,6 +13,8 @@
 # Ignore product images
 ECommercePlatform.Api/wwwroot/images/products/*
 
+# Ignore local app setings json
+ECommercePlatform.IntegrationTests/appsettings.Test.json
 
 # User-specific files
 *.rsuser
