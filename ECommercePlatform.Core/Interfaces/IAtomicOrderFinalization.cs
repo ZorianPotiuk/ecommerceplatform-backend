@@ -5,5 +5,5 @@ namespace ECommercePlatform.Core.Interfaces;
 
 public interface IAtomicOrderFinalization
 {
-    Task<Result> FinalizeOrderAsync(Order order, CancellationToken cancellationToken = default);
+    Task<Result> FinalizeOrderAsync(Order order, CancellationToken ct = default);
 }
