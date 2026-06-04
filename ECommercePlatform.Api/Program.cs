@@ -35,8 +35,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-//builder.Services.AddDbContext<ECommerceStorePostgreDbContext>();
-builder.Services.AddDbAccess();
+builder.Services.AddDbAccess(builder.Configuration);
 
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 

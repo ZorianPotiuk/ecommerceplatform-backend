@@ -31,7 +31,7 @@ public sealed class IntegrationTestFixture
             builder.AddConsole();
         });
         
-        services.AddDbAccess();
+        services.AddDbAccess(configuration);
 
         ServiceProvider = services.BuildServiceProvider();
     }
