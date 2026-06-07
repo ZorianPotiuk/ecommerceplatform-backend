@@ -13,5 +13,5 @@ public class ProductReservationEntity
 
     public DateTime ExpiresAtUtc { get; set; }
 
-    public ProductEntity Product { get; set; } = null!;
+    public ProductEntity? Product { get; set; } 
 }

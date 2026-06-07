@@ -55,6 +55,8 @@ builder.Services.AddScoped<IBookRepository,BookRepository>();
 
 builder.Services.AddScoped<IBookService,BookService>();
 
+builder.Services.AddScoped<IProductReservationRepository,ProductReservationRepository>();
+
 builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageService>();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
