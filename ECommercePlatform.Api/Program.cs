@@ -8,6 +8,7 @@ using ECommercePlatform.Infrastructure.Services.Images;
 using ECommercePlatform.Infrastructure.Services.Jwt;
 using ECommercePlatform.Infrastructure.Services.PasswordHasher;
 using ECommercePlatform.Logic.Auth;
+using ECommercePlatform.Logic.BackgroundServices;
 using ECommercePlatform.Logic.Services.Products;
 using ECommercePlatform.Logic.Services.Products.Books;
 using ECommercePlatform.Logic.Services.Users;
@@ -62,6 +63,8 @@ builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageServi
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
 
 builder.Services.AddApiAuthentication(builder.Configuration);
+
+builder.Services.AddHostedService<ProductReservationCleanupBackgroundService>();
 
 var app = builder.Build();
 
