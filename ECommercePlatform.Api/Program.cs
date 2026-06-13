@@ -1,7 +1,7 @@
 using ECommercePlatform.Api.Extensions;
 using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
-using ECommercePlatform.DbAccess;
+using ECommercePlatform.Infrastructure;
 using ECommercePlatform.DbAccess.DependencyInjection;
 using ECommercePlatform.DbAccess.Repositories;
 using ECommercePlatform.Infrastructure.Services.Images;
@@ -65,6 +65,8 @@ builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOpti
 builder.Services.AddApiAuthentication(builder.Configuration);
 
 builder.Services.AddHostedService<ProductReservationCleanupBackgroundService>();
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
