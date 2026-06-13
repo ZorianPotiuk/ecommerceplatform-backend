@@ -19,4 +19,8 @@
     <ProjectReference Include="..\ECommercePlatform.Logic\ECommercePlatform.Logic.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\Providers\" />
+  </ItemGroup>
+
 </Project>
