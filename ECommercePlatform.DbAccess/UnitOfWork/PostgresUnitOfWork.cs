@@ -16,7 +16,7 @@ internal sealed class PostgresUnitOfWork
     }
 
     internal async Task<Result> ExecuteAtomicallyAsync(
-        Func<ECommerceStorePostgreDbContext,CancellationToken,Task<Result>> operation,
+        Func<ECommerceStorePostgreDbContext,CancellationToken,Task<Result>> operations,
         CancellationToken ct = default)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
@@ -24,7 +24,7 @@ internal sealed class PostgresUnitOfWork
         {
             _logger.LogInformation("PostgreSQL transaction started for atomic operation.");
             
-            var operationResult = await operation(_dbContext, ct);
+            var operationResult = await operations(_dbContext, ct);
 
             if (operationResult.IsFailure)
             {

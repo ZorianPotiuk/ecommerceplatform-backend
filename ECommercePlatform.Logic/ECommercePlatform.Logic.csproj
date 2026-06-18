@@ -15,5 +15,9 @@
   <ItemGroup>
     <ProjectReference Include="..\ECommercePlatform.Core\ECommercePlatform.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Factories\Orders\" />
+  </ItemGroup>
   
 </Project>

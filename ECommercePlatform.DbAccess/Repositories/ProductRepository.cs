@@ -65,6 +65,17 @@ public class ProductRepository : IProductRepository
         return products.Select(p => p.ToDomain()).ToList();
     }
     
+    public async Task<List<Product>> GetAllByIdsAsync(
+        IReadOnlyCollection<Guid> productIds, CancellationToken ct = default)
+    {
+        var products = await _context.Products
+            .AsNoTracking()
+            .Where(product => productIds.Contains(product.Id))
+            .ToListAsync(ct);
+
+        return products.Select(product => product.ToDomain()).ToList();
+    }
+    
     public async Task UpdateAsync(Product product, CancellationToken cancellationToken = default)
     {
         var productEntity = product.ToEntity();

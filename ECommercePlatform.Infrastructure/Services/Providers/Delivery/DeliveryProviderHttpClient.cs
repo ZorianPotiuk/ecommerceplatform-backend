@@ -8,7 +8,8 @@ namespace ECommercePlatform.Infrastructure.Services.Providers.Delivery;
 
 public class DeliveryProviderHttpClient : IDeliveryProvider
 {
-    private const string DeliveryEndpoint = "/api/delivery";
+    private const string DeliveryPriceEstimateEndpoint = "/api/delivery/price-estimate";
+    private const string DeliveryConfirmationEndpoint = "/api/delivery/confirm";
     private const string ProviderName = "Fake delivery provider";
     
     private readonly HttpClient _httpClient;
@@ -26,7 +27,7 @@ public class DeliveryProviderHttpClient : IDeliveryProvider
         => HttpClientHelper
             .PostAndReadJsonAsync<DeliveryPriceEstimateRequest, DeliveryPriceEstimateResponse>(
                 providerName: ProviderName,
-                endpoint: DeliveryEndpoint,
+                endpoint: DeliveryPriceEstimateEndpoint,
                 logger: _logger,
                 httpClient: _httpClient,
                 request: request,
@@ -36,7 +37,7 @@ public class DeliveryProviderHttpClient : IDeliveryProvider
         => HttpClientHelper
             .PostAndReadJsonAsync<DeliveryConfirmationRequest,DeliveryConfirmationResponse>(
                 providerName: ProviderName,
-                endpoint: DeliveryEndpoint,
+                endpoint: DeliveryConfirmationEndpoint,
                 logger: _logger,
                 httpClient: _httpClient,
                 request: request,

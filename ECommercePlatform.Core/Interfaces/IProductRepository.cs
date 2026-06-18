@@ -15,6 +15,8 @@ public interface IProductRepository
 
     Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default);
     
+    Task<List<Product>> GetAllByIdsAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct = default);
+    
     Task UpdateAsync(Product product, CancellationToken cancellationToken = default);
     
     Task<bool> UpdateImageUrlAsync(Guid productId, string imageUrl, CancellationToken cancellationToken = default);
