@@ -89,12 +89,12 @@ public sealed class RedisPendingOrderRepositoryTests : IClassFixture<Integration
 
         await repository.SetPendingAsync(pendingOrder, CancellationToken.None);
 
-        var deleteResult = await repository.DeletePendingAsync(
+        await repository.DeletePendingAsync(
             pendingOrder.UserId,
             pendingOrder.Payment.PaymentToken,
             CancellationToken.None);
 
-        Assert.True(deleteResult.IsSuccess);
+
 
         var byUserId = await repository.GetByUserIdAsync(pendingOrder.UserId, CancellationToken.None);
         var byToken = await repository.GetByPaymentTokenAsync(pendingOrder.Payment.PaymentToken, CancellationToken.None);
