@@ -17,7 +17,7 @@ public class ProductReservationRepository : IProductReservationRepository
         _context = context;
     }
     
-    public async Task<Result> CreateAsync(IReadOnlyCollection<ItemSnapshot> snapshots, CancellationToken ct = default)
+    public async Task CreateAsync(IReadOnlyCollection<ItemSnapshot> snapshots, CancellationToken ct = default)
     {
         var expireTime = DateTime.UtcNow.Add(_reservationTtl);
 
@@ -34,7 +34,6 @@ public class ProductReservationRepository : IProductReservationRepository
         
         await _context.SaveChangesAsync(ct);
         
-        return Result.Success();
     }
 
     public async Task<Dictionary<Guid, int>> GetActiveByProductIdsAsync(
@@ -49,13 +48,12 @@ public class ProductReservationRepository : IProductReservationRepository
             .ToDictionaryAsync(g => g.Key, g => g.Sum(pr => pr.Quantity), ct);
     }
 
-    public async Task<Result> DeleteByOrderIdAsync(Guid orderId, CancellationToken ct = default)
+    public async Task DeleteByOrderIdAsync(Guid orderId, CancellationToken ct = default)
     {
         await _context.ProductReservations
             .Where(pr => pr.OrderId == orderId)
             .ExecuteDeleteAsync(ct);
-
-        return Result.Success();
+        
     }
 
     public async Task<int> DeleteExpiredAsync(CancellationToken ct = default)

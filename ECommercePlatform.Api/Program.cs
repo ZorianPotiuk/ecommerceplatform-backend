@@ -7,6 +7,7 @@ using ECommercePlatform.DbAccess.Repositories;
 using ECommercePlatform.Infrastructure.Services.Images;
 using ECommercePlatform.Infrastructure.Services.Jwt;
 using ECommercePlatform.Infrastructure.Services.PasswordHasher;
+using ECommercePlatform.Logic;
 using ECommercePlatform.Logic.Auth;
 using ECommercePlatform.Logic.BackgroundServices;
 using ECommercePlatform.Logic.Services.Products;
@@ -67,6 +68,8 @@ builder.Services.AddApiAuthentication(builder.Configuration);
 builder.Services.AddHostedService<ProductReservationCleanupBackgroundService>();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.ApplicationInjection();
 
 var app = builder.Build();
 

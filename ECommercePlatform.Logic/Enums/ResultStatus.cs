@@ -12,5 +12,7 @@ public enum ResultStatus
     NotFound = 13,
     Conflict = 14,
 
-    ServerError = 20
+    ServerError = 50,
+    
+    ServiceUnavailable = 53
 }

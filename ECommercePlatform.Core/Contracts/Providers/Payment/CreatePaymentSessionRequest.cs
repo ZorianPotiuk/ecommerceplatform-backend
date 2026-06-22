@@ -1,3 +1,3 @@
 ﻿namespace ECommercePlatform.Core.Contracts.Providers.Payment;
 
-public sealed record CreatePaymentSessionRequest (string Amount, string Currency , TimeOnly Expire);
+public sealed record CreatePaymentSessionRequest (string Amount, string Currency , TimeSpan Expire);

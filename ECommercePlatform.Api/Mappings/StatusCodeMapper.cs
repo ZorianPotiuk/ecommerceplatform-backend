@@ -15,7 +15,7 @@ public static class StatusCodeMapper
         ResultStatus.Forbidden => StatusCodes.Status403Forbidden,
         ResultStatus.NotFound => StatusCodes.Status404NotFound,
         ResultStatus.Conflict => StatusCodes.Status409Conflict,
-        ResultStatus.ServerError => StatusCodes.Status500InternalServerError,
+        ResultStatus.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
 
         _ => StatusCodes.Status500InternalServerError
     };

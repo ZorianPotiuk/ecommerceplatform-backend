@@ -9,9 +9,9 @@ public sealed class PendingOrderAddressJson
 
     [JsonPropertyName("city")]
     public string City { get; init; } = null!;
-
-    [JsonPropertyName("building")]
-    public string Building { get; init; } = null!;
+    
+    [JsonPropertyName("street")]
+    public string Street { get; init; } = null!;
 
     [JsonPropertyName("postalCode")]
     public string PostalCode { get; init; } = null!;

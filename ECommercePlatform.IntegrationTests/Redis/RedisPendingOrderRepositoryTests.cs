@@ -139,7 +139,7 @@ public sealed class RedisPendingOrderRepositoryTests : IClassFixture<Integration
                 {
                     Country = "Poland",
                     City = "Warsaw",
-                    Building = "10A",
+                    Street = "Mlodizy",
                     PostalCode = "00-001",
                     Region = "Mazowieckie",
                     Apartment = "5",

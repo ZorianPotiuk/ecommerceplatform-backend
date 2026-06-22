@@ -8,5 +8,5 @@ public interface IPendingOrderRepository
     Task<PendingOrderJson?> GetByUserIdAsync(Guid userId , CancellationToken ct);
     Task<PendingOrderJson?> GetByPaymentTokenAsync(string paymentToken , CancellationToken ct);
     Task<Result> SetPendingAsync(PendingOrderJson pendingOrder , CancellationToken ct);
-    Task<Result> DeletePendingAsync(Guid userId , string paymentToken, CancellationToken ct);
+    Task DeletePendingAsync(Guid userId , string paymentToken, CancellationToken ct);
 }

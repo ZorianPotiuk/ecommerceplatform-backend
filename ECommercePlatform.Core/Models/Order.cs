@@ -23,7 +23,7 @@ public class Order
     OrderStatus status, DeliveryInfoSnapshot deliverySnapshot , PaymentInfoSnapshot paymentSnapshot)
     {
         var errors = ValidateConsistency(
-            id, userId, itemsSnapshots, finalPrice, creationTime, status, deliverySnapshot, paymentSnapshot);
+            id, userId, itemsSnapshots, finalPrice, creationTime, status, deliverySnapshot, paymentSnapshot ,checkPayment:true);
         
         if (errors.Any)
             return Result.Failure<Order, IReadOnlyList<Error>>(errors.Items);
@@ -34,9 +34,10 @@ public class Order
         return Result.Success<Order, IReadOnlyList<Error>>(order);
     }
 
-    public static ErrorList ValidateConsistency(
+    private static ErrorList ValidateConsistency(
         Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice, DateTime creationTime,
-        OrderStatus status, DeliveryInfoSnapshot deliverySnapshot, PaymentInfoSnapshot paymentSnapshot)
+        OrderStatus status, DeliveryInfoSnapshot deliverySnapshot, PaymentInfoSnapshot? paymentSnapshot , 
+        bool checkPayment)
     {
         var errors = new ErrorList();
 
@@ -61,11 +62,20 @@ public class Order
         if (!Enum.IsDefined(status))
             errors.Add(new Error(Code: "order.status.non_existent_value", Message: "Non existent order status", Field: nameof(status)));
         
-        if (paymentSnapshot is null)
+        if (checkPayment && paymentSnapshot is null)
             errors.Add(new Error(Code: "order.payment_snapshot.empty", Message: "PaymentSnapshot is required", Field: nameof(PaymentSnapshot)));
 
         return errors;
     }
+
+    public static ErrorList ValidateConsistencyBeforePay(
+        Guid id, Guid userId, ItemSnapshot[] itemsSnapshots, decimal finalPrice, DateTime creationTime,
+        OrderStatus status, DeliveryInfoSnapshot deliverySnapshot)
+    {
+        return ValidateConsistency(id, userId, itemsSnapshots, finalPrice, creationTime, status, deliverySnapshot,
+            paymentSnapshot :null, checkPayment: false);
+    }
+
 
     private static bool IsValidItemsSnapshots(ItemSnapshot[]? itemsSnapshots, ErrorList errors)
     {

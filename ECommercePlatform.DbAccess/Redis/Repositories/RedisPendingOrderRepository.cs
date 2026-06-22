@@ -72,7 +72,7 @@ public sealed class RedisPendingOrderRepository : IPendingOrderRepository
         return Result.Failure("Failed to save pending order state in Redis.");
     }
 
-    public async Task<Result> DeletePendingAsync(Guid userId,string paymentToken, CancellationToken ct)
+    public async Task DeletePendingAsync(Guid userId,string paymentToken, CancellationToken ct)
     {
         var keys = new RedisKey[]
         {
@@ -81,8 +81,7 @@ public sealed class RedisPendingOrderRepository : IPendingOrderRepository
         };
 
         await _database.KeyDeleteAsync(keys);
-
-        return Result.Success();
+        
     }
     
     private static string PendingOrderKey(Guid userId)

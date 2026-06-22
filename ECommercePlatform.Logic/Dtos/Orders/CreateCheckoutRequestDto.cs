@@ -4,5 +4,5 @@ public sealed class CreateCheckoutRequestDto
 {
     public IReadOnlyCollection<CheckoutItemDto> Items { get; set; } = [];
 
-    public CheckoutDeliveryDto? Delivery { get; set; }
+    public required CheckoutDeliveryDto Delivery { get; set; } 
 }
