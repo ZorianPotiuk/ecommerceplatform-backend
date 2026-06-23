@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using ECommercePlatform.Core.PersistenceModels.PendingOrders;
 using ECommercePlatform.Core.Results;
 using ECommercePlatform.Core.ValueObjects;
 using ECommercePlatform.Logic.Dtos;
@@ -21,5 +22,22 @@ public static class AddressFactory
             region: addressDto.Region,
             apartment: addressDto.Apartment,
             additionalInfo: addressDto.AdditionalInfo);
+    }
+    
+    public static Result<Address, IReadOnlyList<Error>> Create(PendingOrderAddressJson addressJson)
+    {
+        var postalCodeResult = PostalCode.Create(addressJson.PostalCode);
+
+        if (postalCodeResult.IsFailure)
+            return Result.Failure<Address, IReadOnlyList<Error>>([postalCodeResult.Error]);
+
+        return Address.Create(
+            country: addressJson.Country,
+            city: addressJson.City,
+            street: addressJson.Street,
+            postalCode: postalCodeResult.Value,
+            region: addressJson.Region,
+            apartment: addressJson.Apartment,
+            additionalInfo: addressJson.AdditionalInfo);
     }
 }

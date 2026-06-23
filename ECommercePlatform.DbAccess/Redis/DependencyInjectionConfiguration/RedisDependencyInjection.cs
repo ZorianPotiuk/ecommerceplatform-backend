@@ -1,5 +1,6 @@
 ﻿using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.DbAccess.Redis.Repositories;
+using ECommercePlatform.DbAccess.Redis.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StackExchange.Redis;
@@ -19,6 +20,8 @@ public static class RedisDependencyInjection
 
         services.AddScoped<IPendingOrderRepository, RedisPendingOrderRepository>();
 
+        services.AddScoped<IItemsRehydrationService, ItemsRehydrationService>();
+        
         return services;
     }
 }

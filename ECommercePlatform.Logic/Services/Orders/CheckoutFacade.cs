@@ -517,7 +517,16 @@ internal sealed class CheckoutFacade : ICheckoutFacade
             errors.Add(new Error(
                 Code: "checkout.delivery.destination_conflict",
                 Message: "delivery conflict: address and pickup point are set together"));
-
+        
+        if (request.Delivery is { DeliveryMethod: DeliveryMethod.Courier, Address: null })
+            errors.Add(new Error(
+                Code: "checkout.delivery.delivery_method_conflict",
+                Message: "delivery method conflict: address is required for courier delivery"));
+        
+        if (request.Delivery.DeliveryMethod != DeliveryMethod.Courier && request.Delivery.PickupPointCode is null)
+            errors.Add(new Error(
+                Code: "checkout.delivery.delivery_method_conflict",
+                Message: "delivery method conflict: pickup point code is required for parcel locker and post office pickup delivery"));
         return errors;
     }
     

@@ -61,6 +61,10 @@ builder.Services.AddScoped<IProductReservationRepository,ProductReservationRepos
 
 builder.Services.AddScoped<IProductImageStorageService, ProductImageStorageService>();
 
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+
+builder.Services.AddScoped<IFailedOrderFinalizationsRepository, FailedOrderFinalizationsRepository>();
+
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
 
 builder.Services.AddApiAuthentication(builder.Configuration);

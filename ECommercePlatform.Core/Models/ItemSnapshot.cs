@@ -47,7 +47,7 @@ public class ItemSnapshot
             errors.Add(new Error(Code: "item_snapshot.product_name.empty", Message: "Product name is required", Field: nameof(productName)));
 
         if (unitPrice <= 0)
-            errors.Add(new Error(Code: "item_snapshot.unit_price.invalid_value", Message: "Unit pricemust be greater than zero", Field: nameof(unitPrice)));
+            errors.Add(new Error(Code: "item_snapshot.unit_price.invalid_value", Message: "Unit price must be greater than zero", Field: nameof(unitPrice)));
 
         if (quantity <= 0)
             errors.Add(new Error(Code: "item_snapshot.quantity.invalid_value", Message: "Quantity must be greater than zero", Field: nameof(quantity)));
