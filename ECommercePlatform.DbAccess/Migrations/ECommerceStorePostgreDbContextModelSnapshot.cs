@@ -296,7 +296,7 @@ namespace ECommercePlatform.DbAccess.Migrations
 
                             t.HasCheckConstraint("CK_Orders_PaymentProvider_Valid", "\"PaymentProvider\" IN (1)");
 
-                            t.HasCheckConstraint("CK_Orders_Status_Valid", "\"Status\" IN (1, 2, 3, 4)");
+                            t.HasCheckConstraint("CK_Orders_Status_Valid", "\"Status\" IN (0, 1, 2, 3, 4, 5)");
                         });
                 });
 
