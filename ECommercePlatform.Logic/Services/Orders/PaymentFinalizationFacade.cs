@@ -42,27 +42,38 @@ internal sealed class PaymentFinalizationFacade : IPaymentFinalizationFacade
     public async Task FinalizePaymentAsync( PaymentCallbackRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Finalization started");
-        
-        if (!IsRequestValid(request))
-            return;
 
+        var isRequestValid = IsRequestValid(request);
+        
         bool isOrderWritten = false;
         var errors = new ErrorList();
         Exception? exception = null;
-       
-        var pendingOrder = await _pendingOrderRepository.GetByPaymentTokenAsync(request.PaymentToken, ct);
-        
-        if (pendingOrder is null)
-        {
-            _logger.LogCritical(
-                "Callback was received from the payment provider, but no 'pending order' was found for this callback");
-            return;
-        }
-        
-        _logger.LogInformation("order:{orderId} , taken", pendingOrder.OrderId);
+        PendingOrderJson? pendingOrder = null;
         
         try
         {
+            if (!string.IsNullOrWhiteSpace(request?.PaymentToken))
+                pendingOrder = await _pendingOrderRepository.GetByPaymentTokenAsync(request.PaymentToken, ct);
+            
+            if (!isRequestValid)
+            {
+                errors.Add(new Error(
+                    Code: "payment_finalization.callback.invalid",
+                    Message: "Payment callback contains invalid data."));
+
+                return;
+            }
+            
+            if (pendingOrder is null)
+            {
+                _logger.LogCritical(
+                    "Callback was received from the payment provider, but no 'pending order' was found for this callback");
+                return;
+            }
+            
+            _logger.LogInformation("order:{orderId} , taken", pendingOrder.OrderId);
+        
+        
             var itemsSnapshots = _itemsRehydrationService.RehydrateFromJson(pendingOrder);
 
             var deliveryInfoResult = DeliveryInfoSnapshotFactory.Create(pendingOrder.Delivery);
@@ -216,12 +227,15 @@ internal sealed class PaymentFinalizationFacade : IPaymentFinalizationFacade
     }
     
     private async Task WriteFailedOrderFinalizationsAsync(
-        PendingOrderJson pendingOrder, PaymentCallbackRequest request,
+        PendingOrderJson? pendingOrder, PaymentCallbackRequest request,
         ErrorList? errors, Exception? exception, CancellationToken ct)
     {
         try
         {
-            var pendingOrderJson = JsonSerializer.Serialize(pendingOrder);
+            var pendingOrderJson = pendingOrder is not null ?
+                JsonSerializer.Serialize(pendingOrder)
+                : JsonSerializer.Serialize( 
+                    new {Info = "Pending order could not be loaded for the payment callback."});
 
             var failureDetailsJson = JsonSerializer.Serialize(new
             {
@@ -241,7 +255,7 @@ internal sealed class PaymentFinalizationFacade : IPaymentFinalizationFacade
             _logger.LogCritical(
                 ex,
                 "Failed to write FailedOrderFinalization record. OrderId: {OrderId}",
-                pendingOrder.OrderId);
+                pendingOrder?.OrderId);
         }
     }
 }

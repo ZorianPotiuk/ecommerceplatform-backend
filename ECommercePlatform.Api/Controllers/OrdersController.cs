@@ -29,7 +29,7 @@ public class OrdersController : ControllerBase
         _paymentCallbackHmacSecurityService = paymentCallbackHmacSecurityService;
     }
     
-    [HttpPost("checkout")]
+    [HttpPost("u/checkout")]
     [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
     public async Task<IActionResult> Checkout([FromBody] CreateCheckoutRequestDto request ,CancellationToken ct)
     {
@@ -40,7 +40,7 @@ public class OrdersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,response);
     }
     
-    [HttpPost("cancel-checkout")]
+    [HttpPost("u/cancel-checkout")]
     [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
     public async Task<IActionResult> CancelCheckout(CancellationToken ct)
     {
