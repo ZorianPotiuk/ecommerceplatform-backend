@@ -77,4 +77,43 @@ public class OrdersController : ControllerBase
 
         return ApiResultMapper.ToActionResult(this, result);
     }
+    
+    [HttpGet("a/failed-finalization")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> GetFailedOrderFinalizations(CancellationToken ct)
+    {
+        var response = await _orderService.GetFailedOrderFinalizations(ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpGet("a/failed-finalization/{id:guid}")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> GetFailedOrderFinalization(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.GetFailedOrderFinalization(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpDelete("a/failed-finalization/{id:guid}")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> DeleteFailedOrderFinalization(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.DeleteFailedOrderFinalization(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+    
+    [HttpPost("a/{id:guid}/retry-delivery-confirmation")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> RetryDeliveryConfirmation(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.RetryDeliveryConfirmation(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
 }
