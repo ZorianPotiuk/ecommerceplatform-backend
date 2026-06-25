@@ -5,6 +5,7 @@ using ECommercePlatform.Core.Models;
 using ECommercePlatform.Core.Results;
 using ECommercePlatform.Logic.Auth;
 using ECommercePlatform.Logic.Dtos;
+using ECommercePlatform.Logic.Dtos.Response;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
 using ECommercePlatform.Logic.Helper;
@@ -95,15 +96,17 @@ public class UserService : IUserService
 
     }
 
-    public async Task<ApplicationResultDto<List<User>>> GetUsers(CancellationToken ct)
+    public async Task<ApplicationResultDto<List<UserResponseDto>>> GetUsers(CancellationToken ct)
     {
         var users = await _userRepository.GetAllAsync(ct);
 
+        var usersResponse = users.Select(u => u.ToDto()).ToList();
+        
         _logger.LogInformation("get all users");
 
         return users.Count == 0 ?
-            ApplicationResultDto<List<User>>.SuccessNoContent() :
-            ApplicationResultDto<List<User>>.Success(users, ResultStatus.SuccessOk);
+            ApplicationResultDto<List<UserResponseDto>>.SuccessNoContent() :
+            ApplicationResultDto<List<UserResponseDto>>.Success(usersResponse, ResultStatus.SuccessOk);
     }
 
     public async Task<ApplicationResultDto<Guid>> UpdateUserStatus(IdDto request, bool newStatus, CancellationToken ct)
@@ -120,7 +123,7 @@ public class UserService : IUserService
         return ApplicationResultDto<Guid>.Success(request.Id, ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid userId, string password, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> UpdateUserPassword(Guid changerId ,Guid userId, string password, CancellationToken ct)
     {
         if (String.IsNullOrWhiteSpace(password))
             return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError,
@@ -132,12 +135,12 @@ public class UserService : IUserService
 
         if (!result)
         {
-            _logger.LogWarning($"for user {userId} password could not be changed , might it not exist");
+            _logger.LogWarning($"changer:{changerId} . User {userId} password could not be changed , might it not exist");
 
             return ApplicationResultDto<Guid>.FailureNoContent(ResultStatus.ServerError);
         }
 
-        _logger.LogInformation($"user {userId} password changed");
+        _logger.LogInformation($"user {userId} password changed by {changerId}");
 
         return ApplicationResultDto<Guid>.Success(userId, ResultStatus.SuccessOk);
     }
@@ -150,28 +153,31 @@ public class UserService : IUserService
             throw new UnauthorizedAccessException("Authenticated user was not found.");
 
         if (_passwordHasher.Verify(dto.OldPassword, user.PasswordHash))
-            return await UpdateUserPassword(dto.UserId, dto.NewPassword, ct);
+            return await UpdateUserPassword(dto.UserId,dto.UserId, dto.NewPassword, ct);
         else
             return ApplicationResultDto<Guid>.Failure(ResultStatus.ValidationError,
                 ErrorResponseHelper.ToDictionary("password", "old password is invalid"));
     }
 
-    public async Task<ApplicationResultDto<List<User>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct)
+    public async Task<ApplicationResultDto<List<UserResponseDto>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct)
     {
         var validResult = ValidateFilters(request);
+        
         if (validResult.Any)
-            return ApplicationResultDto<List<User>>
+            return ApplicationResultDto<List<UserResponseDto>>
                 .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(validResult.Items));
 
         var filters = UsersFiltersMapping.ToFilters(request);
 
         var users = await _userRepository.GetByFiltersAsync(filters, ct);
+        
+        var usersResponse = users.Select(u => u.ToDto()).ToList();
 
         _logger.LogInformation("Retrieved {UsersCount} users with filters.", users.Count);
 
         return users.Count == 0 ?
-            ApplicationResultDto<List<User>>.SuccessNoContent() :
-            ApplicationResultDto<List<User>>.Success(users, ResultStatus.SuccessOk);
+            ApplicationResultDto<List<UserResponseDto>>.SuccessNoContent() :
+            ApplicationResultDto<List<UserResponseDto>>.Success(usersResponse, ResultStatus.SuccessOk);
     }
 
     public async Task<ApplicationResultDto<Guid>> UpdateUser(UserUpdateDto userUpdateDto, CancellationToken ct)

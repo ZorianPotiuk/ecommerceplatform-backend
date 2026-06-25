@@ -21,7 +21,7 @@ public class UsersController : ControllerBase
         _userService = userService;
     }
 
-    [HttpPost]
+    [HttpPost("a")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> CreateUser([FromBody] UserCreateDto userCreateRequest, CancellationToken ct)
     {
@@ -30,7 +30,7 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [HttpGet]
+    [HttpGet("a")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Get(CancellationToken ct)
     {
@@ -39,7 +39,7 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [HttpPost("filtered")]
+    [HttpPost("a/filtered")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> GetWithFilters([FromBody] UsersFiltersDto request,CancellationToken ct)
     {
@@ -48,7 +48,7 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
-    [HttpPost("close")]
+    [HttpPost("a/close")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Close([FromBody] IdDto request,CancellationToken ct)
     {
@@ -57,7 +57,7 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);   
     } 
     
-    [HttpPost("open")]
+    [HttpPost("a/open")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Open([FromBody] IdDto request,CancellationToken ct)
     {
@@ -81,7 +81,9 @@ public class UsersController : ControllerBase
                 Expires = DateTimeOffset.UtcNow.AddHours(4)
             });
 
-        var response = ApplicationResultDto<Guid>.SuccessNoContent();
+        var response = result.IsSuccess 
+            ? ApplicationResultDto<string>.SuccessNoContent()
+            : result;
         
         return ApiResultMapper.ToActionResult(this,response);   
     } 
@@ -95,7 +97,7 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [HttpPatch]
+    [HttpPatch("a")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> Update([FromBody] UserUpdateDto request, CancellationToken ct)
     {
@@ -117,11 +119,13 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
-    [HttpPatch("password")]
+    [HttpPatch("a/password")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> UpdatePassword([FromBody] AdminPasswordChangeRequest request, CancellationToken ct)
     {
-        var result = await _userService.UpdateUserPassword(request.UserId,request.Password, ct);
+        var adminId = HttpContext.GetUserId();
+        
+        var result = await _userService.UpdateUserPassword(adminId, request.UserId,request.Password, ct);
 
         return ApiResultMapper.ToActionResult(this,result);
     }
