@@ -2,8 +2,8 @@
 
 public sealed record BookWithProductFiltersDto
 {
-    public BookFiltersDto? BookFilters { get; init; } 
-    public ProductFiltersDto? ProductFilters { get; init; } 
+    public BookFiltersDto? BookFilters { get; init; }
+    public ProductFiltersDto ProductFilters { get; init; } 
 }
 
 public sealed record BookFiltersDto

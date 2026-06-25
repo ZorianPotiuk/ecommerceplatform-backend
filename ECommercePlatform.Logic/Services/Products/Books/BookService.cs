@@ -2,6 +2,7 @@
 using ECommercePlatform.Core.Filters;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Models;
+using ECommercePlatform.Core.Results;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories;
@@ -96,33 +97,41 @@ public class BookService : IBookService
         return ApplicationResultDto<BookWithProductDto>.Success(resultDto, ResultStatus.SuccessOk);
     }
     
-    public async Task<ApplicationResultDto<List<Product>>> GetWithFiltersAsync(
-        BookWithProductFiltersDto dto, CancellationToken ct)
+    public async Task<ApplicationResultDto<PagedResponseDto<Product>>> GetWithFiltersAsync(
+        BookWithProductFiltersDto dto,CancellationToken ct)
     {
+        var paginationErrors = ValidatePagination(
+            dto.ProductFilters.PageNumber,
+            dto.ProductFilters.PageSize);
+
+        if (paginationErrors.Any)
+        {
+            return ApplicationResultDto<PagedResponseDto<Product>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(paginationErrors.Items));
+        }
+
         var bookFilters = dto.BookFilters is not null
             ? BookFiltersMapping.ToFilters(dto.BookFilters)
             : new BookFilters();
 
-        var productFilters = dto.ProductFilters is not null
-            ? ProductFiltersMapping.ToFilters(dto.ProductFilters)
-            : new ProductFilters();
+        var productFilters = ProductFiltersMapping.ToFilters(dto.ProductFilters);
 
-        var products = await _bookRepository.GetProductsByFiltersAsync(
-            bookFilters, productFilters, ct);
+        var (products,totalCount) = await _bookRepository.GetProductsByFiltersAsync(
+            bookFilters,
+            productFilters,
+            dto.ProductFilters.PageNumber,
+            dto.ProductFilters.PageSize,
+            ct);
 
-        _logger.LogInformation("trying to get books with combined book and product filters");
-        
-        if (products.Count == 0)
-        {
-            _logger.LogWarning("no books were found for provided book and product filters");
-            
-            return ApplicationResultDto<List<Product>>.Failure( ResultStatus.NotFound,
-                ErrorResponseHelper.ToDictionary("Book.Filters.Empty", "No books found for provided filters."));
-        }
+        var result = new PagedResponseDto<Product>(
+            products,
+            totalCount,
+            dto.ProductFilters.PageNumber,
+            dto.ProductFilters.PageSize);
 
-        _logger.LogInformation("books with combined filters were successfully retrieved, count: {Count}", products.Count);
-        
-        return ApplicationResultDto<List<Product>>.Success(products, ResultStatus.SuccessOk);
+        return ApplicationResultDto<PagedResponseDto<Product>>
+            .Success(result,ResultStatus.SuccessOk);
     }
     
     public async Task<ApplicationResultDto<Guid>> DeleteGenreAsync(Guid bookId, string genre, CancellationToken ct)
@@ -175,5 +184,18 @@ public class BookService : IBookService
         _logger.LogInformation("book {BookId} was successfully updated", dto.BookId);
 
         return ApplicationResultDto<Guid>.Success(dto.BookId, ResultStatus.SuccessOk);
+    }
+    
+    private static ErrorList ValidatePagination(int pageNumber,int pageSize)
+    {
+        var errors = new ErrorList();
+
+        if (pageNumber < 1)
+            errors.Add(new Error("pagination.page_number.invalid","page number must be at least 1"));
+
+        if (pageSize is < 1 or > 250)
+            errors.Add(new Error("pagination.page_size.invalid","page size must be between 1 and 250"));
+
+        return errors;
     }
 }

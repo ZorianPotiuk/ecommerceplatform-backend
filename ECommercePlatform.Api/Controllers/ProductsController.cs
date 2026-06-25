@@ -20,11 +20,11 @@ public class ProductsController : ControllerBase
         _productService = productService;
     }
 
-    [HttpGet]
+    [HttpGet("{pageNumber:int}/{pageSize:int}")]
     [AllowAnonymous]
-    public async Task<IActionResult> Get(CancellationToken ct)
+    public async Task<IActionResult> Get(int pageNumber, int pageSize, CancellationToken ct)
     {
-        var products = await _productService.GetAll(ct);
+        var products = await _productService.GetAll(pageNumber, pageSize, ct);
         
         return ApiResultMapper.ToActionResult(this,products);
     }

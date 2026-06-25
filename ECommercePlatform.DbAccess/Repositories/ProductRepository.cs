@@ -16,13 +16,56 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    public async Task<List<Product>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<(List<Product> Products, int TotalCount)> GetAllAsync(
+        int pageNumber, int pageSize, CancellationToken ct = default)
     {
-        var products = await _context.Products
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
+        var query = _context.Products
+            .AsNoTracking();
 
-        return products.Select(p => p.ToDomain()).ToList();
+        var totalCount = await query.CountAsync(ct);
+
+        var productEntities = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (productEntities.Select(p => p.ToDomain()).ToList(), totalCount);
+    }
+    
+    public async Task<(List<Product> Products, int TotalCount)> GetAllByNameAsync
+        (string name,int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        var query = _context.Products
+            .AsNoTracking()
+            .Where(p => EF.Functions.ILike(p.Name, $"%{name}%"));
+
+        var totalCount = await query.CountAsync(ct);
+
+        var productEntities = await query
+            .OrderBy(p => p.Name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (productEntities.Select(p => p.ToDomain()).ToList(), totalCount);
+    }
+    
+    public async Task<(List<Product> Products, int TotalCount)> GetAllByFiltersAsync(
+        ProductFilters filters, int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        var query = _context.Products
+            .AsNoTracking()
+            .ApplyProductFilters(filters);
+
+        var totalCount = await query.CountAsync(ct);
+
+        var productEntities = await query
+            .OrderBy(p => p.Name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (productEntities.Select(p => p.ToDomain()).ToList(), totalCount);
     }
 
     public async Task<Guid> CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -43,26 +86,6 @@ public class ProductRepository : IProductRepository
             .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         return product?.ToDomain();
-    }
-    
-    public async Task<List<Product>> GetAllByNameAsync(string name, CancellationToken cancellationToken = default)
-    {
-        var products =  _context.Products
-            .AsNoTracking()
-            .Where(p => EF.Functions.ILike(p.Name, $"%{name}%"));
-          //  .ToListAsync(cancellationToken);
-
-        return await products.Select(p => p.ToDomain()).ToListAsync(cancellationToken);
-    }
-    
-    public async Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default)
-    {
-        var products = await _context.Products
-            .AsNoTracking()
-            .ApplyProductFilters(filters)
-            .ToListAsync(cancellationToken);
-
-        return products.Select(p => p.ToDomain()).ToList();
     }
     
     public async Task<List<Product>> GetAllByIdsAsync(

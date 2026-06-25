@@ -5,15 +5,18 @@ namespace ECommercePlatform.Core.Interfaces;
 
 public interface IProductRepository
 {
-    Task<List<Product>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<(List<Product> Products, int TotalCount)> GetAllAsync(
+        int pageNumber, int pageSize, CancellationToken ct = default);
 
+    Task<(List<Product> Products, int TotalCount)> GetAllByNameAsync(
+        string name, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
+
+    Task<(List<Product> Products, int TotalCount)> GetAllByFiltersAsync(
+        ProductFilters filters, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
+    
     Task<Guid> CreateAsync(Product product, CancellationToken cancellationToken = default);
 
     Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    
-    Task<List<Product>> GetAllByNameAsync(string name, CancellationToken cancellationToken = default);
-
-    Task<List<Product>> GetAllByFiltersAsync(ProductFilters filters, CancellationToken cancellationToken = default);
     
     Task<List<Product>> GetAllByIdsAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct = default);
     

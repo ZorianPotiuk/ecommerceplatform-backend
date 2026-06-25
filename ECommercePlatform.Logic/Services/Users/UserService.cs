@@ -1,5 +1,6 @@
 ﻿using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
+using ECommercePlatform.Core.Interfaces.Auth;
 using ECommercePlatform.Core.Models;
 using ECommercePlatform.Core.Results;
 using ECommercePlatform.Logic.Auth;

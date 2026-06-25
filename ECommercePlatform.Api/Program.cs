@@ -1,6 +1,7 @@
 using ECommercePlatform.Api.Extensions;
 using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
+using ECommercePlatform.Core.Interfaces.Auth;
 using ECommercePlatform.Infrastructure;
 using ECommercePlatform.DbAccess.DependencyInjection;
 using ECommercePlatform.DbAccess.Repositories;

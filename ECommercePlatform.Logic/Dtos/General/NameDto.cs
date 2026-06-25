@@ -1,3 +1,6 @@
 ﻿namespace ECommercePlatform.Logic.Dtos;
 
-public record NameDto(string Name);
+public sealed record NameDto(
+    string Name,
+    int PageNumber = 1,
+    int PageSize = 20);

@@ -29,16 +29,105 @@ public class ProductService : IProductService
         _preparationService = preparationService;
     }
 
-    public async Task<ApplicationResultDto<List<Product>>> GetAll(CancellationToken ct)
+    public async Task<ApplicationResultDto<PagedResponseDto<Product>>> GetAll(
+        int pageNumber,int pageSize,CancellationToken ct)
     {
-        var products = await _productRepository.GetAllAsync(ct);
-        
-        _logger.LogInformation("get all products");
-        return products.Count == 0 ?
-            ApplicationResultDto<List<Product>>.SuccessNoContent() :
-            ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
+        var validationErrors = ValidatePagination(pageNumber,pageSize);
+
+        if (validationErrors.Any)
+        {
+            return ApplicationResultDto<PagedResponseDto<Product>>
+                .Failure(ResultStatus.ValidationError,
+                    ErrorResponseHelper.ToDictionary(validationErrors.Items));
+        }
+
+        var (products,totalCount) = await _productRepository.GetAllAsync(pageNumber,pageSize,ct);
+
+        var result = new PagedResponseDto<Product>(
+            products,
+            totalCount,
+            pageNumber,
+            pageSize);
+
+        _logger.LogInformation(
+            "get products page {PageNumber}, count: {Count}, total count: {TotalCount}",
+            pageNumber,
+            products.Count,
+            totalCount);
+
+        return ApplicationResultDto<PagedResponseDto<Product>>
+            .Success(result,ResultStatus.SuccessOk);
     }
 
+    public async Task<ApplicationResultDto<PagedResponseDto<Product>>> GetAllByFilters(
+        ProductFiltersDto request,CancellationToken ct)
+    {
+        var validationErrors = ValidateFilters(request);
+
+        if (validationErrors.Any)
+        {
+            return ApplicationResultDto<PagedResponseDto<Product>>
+                .Failure(ResultStatus.ValidationError,
+                    ErrorResponseHelper.ToDictionary(validationErrors.Items));
+        }
+
+        var filters = ProductFiltersMapping.ToFilters(request);
+
+        var (products,totalCount) = await _productRepository.GetAllByFiltersAsync(
+            filters,
+            request.PageNumber,
+            request.PageSize,
+            ct);
+
+        var result = new PagedResponseDto<Product>(
+            products,
+            totalCount,
+            request.PageNumber,
+            request.PageSize);
+
+        _logger.LogInformation(
+            "get filtered products page {PageNumber}, count: {Count}, total count: {TotalCount}",
+            request.PageNumber,
+            products.Count,
+            totalCount);
+
+        return ApplicationResultDto<PagedResponseDto<Product>>
+            .Success(result,ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<PagedResponseDto<Product>>> GetByName(NameDto request,CancellationToken ct)
+    {
+        var validationErrors = ValidatePagination(request.PageNumber,request.PageSize);
+
+        if (validationErrors.Any)
+        {
+            return ApplicationResultDto<PagedResponseDto<Product>>
+                .Failure(ResultStatus.ValidationError,
+                    ErrorResponseHelper.ToDictionary(validationErrors.Items));
+        }
+
+        var (products,totalCount) = await _productRepository.GetAllByNameAsync(
+            request.Name,
+            request.PageNumber,
+            request.PageSize,
+            ct);
+
+        var result = new PagedResponseDto<Product>(
+            products,
+            totalCount,
+            request.PageNumber,
+            request.PageSize);
+
+        _logger.LogInformation(
+            "get products by name page {PageNumber}, count: {Count}, total count: {TotalCount}",
+            request.PageNumber,
+            products.Count,
+            totalCount);
+
+        return ApplicationResultDto<PagedResponseDto<Product>>
+            .Success(result,ResultStatus.SuccessOk);
+    }
+    
     public async Task<ApplicationResultDto<Guid>> Create(ProductCreateDto productCreateDto, CancellationToken ct)
     {
         var productResult = await _preparationService.PrepareToAdd(productCreateDto, Category.GeneralProduct, ct); 
@@ -80,33 +169,6 @@ public class ProductService : IProductService
            ApplicationResultDto<Product> .Failure(ResultStatus.NotFound, 
                    ErrorResponseHelper.ToDictionary("Product.Null", "not fount product with this id.")) : 
            ApplicationResultDto<Product>.Success(product,ResultStatus.SuccessOk);
-    }
-    
-    public async Task<ApplicationResultDto<List<Product>>> GetAllByFilters(ProductFiltersDto request,CancellationToken ct)
-    {
-        var validResult = ValidateFilters(request);
-        if (validResult.Any)
-            return ApplicationResultDto<List<Product>>
-                .Failure(ResultStatus.ValidationError, ErrorResponseHelper.ToDictionary(validResult.Items));
-
-        var filters = ProductFiltersMapping.ToFilters(request);
-        
-        var products = await _productRepository.GetAllByFiltersAsync(filters,ct);
-        
-        _logger.LogInformation("get all products");
-        return products.Count == 0 ?
-            ApplicationResultDto<List<Product>>.SuccessNoContent() :
-            ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
-    }
-
-    public async Task<ApplicationResultDto<List<Product>>> GetByName(NameDto request, CancellationToken ct)
-    {
-        var products = await _productRepository.GetAllByNameAsync(request.Name, ct);
-        
-        _logger.LogInformation("get all products");
-        return products.Count == 0 ?
-            ApplicationResultDto<List<Product>>.SuccessNoContent() :
-            ApplicationResultDto<List<Product>>.Success(products,ResultStatus.SuccessOk);
     }
     
     public async Task<ApplicationResultDto<Guid>> UpdateAsync(ProductUpdateDto productUpdateDto, CancellationToken ct)
@@ -232,6 +294,31 @@ public class ProductService : IProductService
         
         if (filtersDto.MinPrice > filtersDto.MaxPrice)
             errors.Add(new Error("product_filters.conflict","min price can't be grater that max"));
+        
+        var paginationErrors = ValidatePagination(filtersDto.PageNumber,filtersDto.PageSize);
+        
+        errors.AddRange(paginationErrors.Items);
+        
+        return errors;
+    }
+    
+    private static ErrorList ValidatePagination(int pageNumber,int pageSize)
+    {
+        var errors = new ErrorList();
+
+        if (pageNumber < 1)
+        {
+            errors.Add(new Error(
+                "pagination.page_number.invalid",
+                "page number must be at least 1"));
+        }
+
+        if (pageSize is < 1 or > 250)
+        {
+            errors.Add(new Error(
+                "pagination.page_size.invalid",
+                "page size must be between 1 and 250"));
+        }
 
         return errors;
     }

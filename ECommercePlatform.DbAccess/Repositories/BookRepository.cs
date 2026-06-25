@@ -88,44 +88,25 @@ public class BookRepository : IBookRepository
             (bookEntity.ToDomain(), bookEntity.ProductEntity.ToDomain());
     }
     
-    public async Task<List<(Book Book, Product Product)>> GetAllByFiltersAsync( 
-        BookFilters bookFilters , ProductFilters productFilters, CancellationToken ct = default)
+    public async Task<(List<Product> Products, int TotalCount)> GetProductsByFiltersAsync(
+        BookFilters bookFilters,ProductFilters productFilters,
+        int pageNumber,int pageSize,CancellationToken ct = default)
     {
-        var filteredBooks =  _context.Books
-            .AsNoTracking()
-            .Include(b => b.GenresEntity)
-            .ApplyFilters(bookFilters);
-
-        var filteredProducts = filteredBooks
-                .Select(b => b.ProductEntity)
-                .ApplyProductFilters(productFilters);
-        
-        var result = await filteredBooks
-            .Join(
-                filteredProducts,
-                b => b.Id,
-                p => p.Id,
-                (b, p) => new { b, p })
-            .ToListAsync(ct);
-        
-        return result
-            .Select(x => (x.b.ToDomain(), x.p.ToDomain()))
-            .ToList();
-    }
-    
-    public async Task<List<Product>> GetProductsByFiltersAsync(
-        BookFilters bookFilters, ProductFilters productFilters, CancellationToken ct = default)
-    {
-        var productEntities = await _context.Books
+        var filteredProducts = _context.Books
             .AsNoTracking()
             .Include(b => b.GenresEntity)
             .ApplyFilters(bookFilters)
             .Select(b => b.ProductEntity)
-            .ApplyProductFilters(productFilters)
+            .ApplyProductFilters(productFilters);
+
+        var totalCount = await filteredProducts.CountAsync(ct);
+
+        var productEntities = await filteredProducts
+            .OrderBy(p => p.Name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(ct);
 
-        return productEntities
-            .Select(p => p.ToDomain())
-            .ToList();
+        return (productEntities.Select(p => p.ToDomain()).ToList(),totalCount);
     }
 }

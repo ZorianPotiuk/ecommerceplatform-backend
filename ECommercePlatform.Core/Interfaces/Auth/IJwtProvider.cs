@@ -1,6 +1,6 @@
 ﻿using ECommercePlatform.Core.Models;
 
-namespace ECommercePlatform.Logic.Auth;
+namespace ECommercePlatform.Core.Interfaces.Auth;
 
 public interface IJwtProvider
 {

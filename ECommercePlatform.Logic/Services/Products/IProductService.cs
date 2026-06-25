@@ -5,15 +5,15 @@ namespace ECommercePlatform.Logic.Services.Products;
 
 public interface IProductService
 {
-    Task<ApplicationResultDto<List<Product>>> GetAll(CancellationToken ct);
+    Task<ApplicationResultDto<PagedResponseDto<Product>>> GetAll(int pageNumber,int pageSize,CancellationToken ct);
 
     Task<ApplicationResultDto<Product>> GetById(Guid id, CancellationToken ct);
 
     Task<ApplicationResultDto<Guid>> Create(ProductCreateDto productCreateDto, CancellationToken ct);
     
-    Task<ApplicationResultDto<List<Product>>> GetAllByFilters(ProductFiltersDto request, CancellationToken ct);
+    Task<ApplicationResultDto<PagedResponseDto<Product>>> GetAllByFilters(ProductFiltersDto request, CancellationToken ct);
 
-    Task<ApplicationResultDto<List<Product>>> GetByName(NameDto request, CancellationToken ct);
+    Task<ApplicationResultDto<PagedResponseDto<Product>>> GetByName(NameDto request, CancellationToken ct);
     
     Task<ApplicationResultDto<Guid>> UpdateAsync(ProductUpdateDto productUpdateDto, CancellationToken ct);
     
