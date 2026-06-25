@@ -1,5 +1,6 @@
 ﻿using ECommercePlatform.Api.Auth;
 using ECommercePlatform.Api.Mappings;
+using ECommercePlatform.Api.Requests;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Services.Products.Books;
 using Microsoft.AspNetCore.Authorization;
@@ -30,9 +31,15 @@ public class BooksController : ControllerBase
 
     [HttpPost]
     [Authorize(Policy = AppPolicy.StaffPolicy)]
-    public async Task<IActionResult> Create([FromForm] BookCreateDto request, CancellationToken ct)
+    public async Task<IActionResult> Create([FromForm] BookCreateRequest request, CancellationToken ct)
     {
-        var result = await _bookService.Create(request, ct);
+        var dto = new BookCreateDto
+        {
+            Product = ProductRequestMapper.ToDto(request.Product),
+            Book = request.Book
+        };
+        
+        var result = await _bookService.Create(dto, ct);
 
         return ApiResultMapper.ToActionResult(this, result);
     }
