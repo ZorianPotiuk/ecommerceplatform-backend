@@ -2,6 +2,7 @@
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces.Providers;
+using ECommercePlatform.Core.Models;
 using ECommercePlatform.Logic.Factories.Orders;
 
 namespace ECommercePlatform.Logic.Services.Orders;
@@ -25,4 +26,31 @@ public interface IOrderService
     
     Task<ApplicationResultDto<Guid>> RetryDeliveryConfirmation(
         IdDto dto, CancellationToken ct);    
+    
+    Task<ApplicationResultDto<List<UserOrderListDto>>> GetMyOrders(
+        Guid userId, CancellationToken ct);
+
+    Task<ApplicationResultDto<UserOrderDetailsDto>> GetMyOrder(
+        IdDto dto, Guid userId, CancellationToken ct);
+
+    Task<ApplicationResultDto<Guid>> ConfirmMyOrderCompleted(
+        IdDto dto, Guid userId, CancellationToken ct);
+    
+    Task<ApplicationResultDto<List<EmployeeActiveOrderDto>>> GetActiveOrdersForEmployee(
+        CancellationToken ct);
+
+    Task<ApplicationResultDto<Guid>> StartDelivery(
+        IdDto dto, CancellationToken ct);
+    
+    Task<ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>> GetAllOrdersForAdmin(
+        AdminOrdersQueryDto dto, CancellationToken ct);
+
+    Task<ApplicationResultDto<AdminOrderDetailsDto>> GetOrderForAdmin(
+        IdDto dto, CancellationToken ct);
+
+    Task<ApplicationResultDto<Guid>> CancelOrderByAdmin(
+        IdDto dto, CancellationToken ct);
+
+    Task<ApplicationResultDto<int>> CompleteExpiredInDeliveryOrders(
+        CancellationToken ct);
 }

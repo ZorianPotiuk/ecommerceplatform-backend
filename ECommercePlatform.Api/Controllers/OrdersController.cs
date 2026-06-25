@@ -116,4 +116,97 @@ public class OrdersController : ControllerBase
 
         return ApiResultMapper.ToActionResult(this, response);
     }
+    
+    [HttpGet("u/my")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> GetMyOrders(CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+
+        var response = await _orderService.GetMyOrders(userId, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpGet("u/{id:guid}")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> GetMyOrder(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+
+        var response = await _orderService.GetMyOrder(dto, userId, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpPost("u/{id:guid}/confirm-completed")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> ConfirmMyOrderCompleted(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+
+        var response = await _orderService.ConfirmMyOrderCompleted(dto, userId, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+    
+    [HttpGet("e/active")]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
+    public async Task<IActionResult> GetActiveOrdersForEmployee(CancellationToken ct)
+    {
+        var response = await _orderService.GetActiveOrdersForEmployee(ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpPost("e/{id:guid}/start-delivery")]
+    [Authorize(Policy = AppPolicy.StaffPolicy)]
+    public async Task<IActionResult> StartDelivery(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.StartDelivery(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+    
+    [HttpGet("a")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> GetAllOrdersForAdmin(
+        [FromQuery] AdminOrdersQueryDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.GetAllOrdersForAdmin(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpGet("a/{id:guid}")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> GetOrderForAdmin(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.GetOrderForAdmin(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpPost("a/{id:guid}/cancel")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> CancelOrderByAdmin(
+        [FromRoute] IdDto dto, CancellationToken ct)
+    {
+        var response = await _orderService.CancelOrderByAdmin(dto, ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
+
+    [HttpPost("a/complete-expired")]
+    [Authorize(Policy = AppPolicy.AdminPolicy)]
+    public async Task<IActionResult> CompleteExpiredInDeliveryOrders(CancellationToken ct)
+    {
+        var response = await _orderService.CompleteExpiredInDeliveryOrders(ct);
+
+        return ApiResultMapper.ToActionResult(this, response);
+    }
 }

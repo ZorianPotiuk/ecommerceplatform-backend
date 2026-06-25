@@ -2,10 +2,12 @@
 using ECommercePlatform.Core.Enums;
 using ECommercePlatform.Core.Interfaces;
 using ECommercePlatform.Core.Interfaces.Providers;
+using ECommercePlatform.Core.Models;
 using ECommercePlatform.Logic.Dtos;
 using ECommercePlatform.Logic.Enums;
 using ECommercePlatform.Logic.Factories.Orders;
 using ECommercePlatform.Logic.Helper;
+using ECommercePlatform.Logic.Mappers;
 using Microsoft.Extensions.Logging;
 
 namespace ECommercePlatform.Logic.Services.Orders;
@@ -225,6 +227,321 @@ public sealed class OrderService : IOrderService
             order.Id);
 
         return ApplicationResultDto<Guid>.SuccessNoContent();
+    }
+    
+    public async Task<ApplicationResultDto<List<UserOrderListDto>>> GetMyOrders(
+    Guid userId, CancellationToken ct)
+    {
+        var orders = await _orderRepository.GetAllByUserIdAsync(userId, ct);
+
+        _logger.LogInformation(
+            "Retrieved {OrdersCount} orders for user {UserId}.",
+            orders.Count, userId);
+
+        if (orders.Count == 0)
+            return ApplicationResultDto<List<UserOrderListDto>>.SuccessNoContent();
+
+        var response = orders
+            .Select(ToUserOrderListDto)
+            .ToList();
+
+        return ApplicationResultDto<List<UserOrderListDto>>
+            .Success(response, ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<UserOrderDetailsDto>> GetMyOrder(
+        IdDto dto, Guid userId, CancellationToken ct)
+    {
+        var order = await _orderRepository.GetByIdAndUserIdAsync(dto.Id, userId, ct);
+
+        if (order is null)
+        {
+            return ApplicationResultDto<UserOrderDetailsDto>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.NotFound",
+                    "Order was not found."));
+        }
+
+        _logger.LogInformation(
+            "Retrieved order {OrderId} for user {UserId}.",
+            dto.Id, userId);
+
+        return ApplicationResultDto<UserOrderDetailsDto>.Success(
+            OrderMappings.ToUserOrderDetailsDto(order),
+            ResultStatus.SuccessOk); 
+    }
+
+    public async Task<ApplicationResultDto<Guid>> ConfirmMyOrderCompleted(
+        IdDto dto, Guid userId, CancellationToken ct)
+    {
+        var order = await _orderRepository.GetByIdAndUserIdAsync(dto.Id, userId, ct);
+
+        if (order is null)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.NotFound",
+                    "Order was not found."));
+        }
+
+        if (order.Status != OrderStatus.InDelivery)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.InvalidStatus",
+                    "Only orders with InDelivery status can be confirmed as completed."));
+        }
+
+        var isUpdated = await _orderRepository.ConfirmCompletedByUserAsync(
+            dto.Id, userId, ct);
+
+        if (!isUpdated)
+        {
+            _logger.LogWarning(
+                "User {UserId} confirmed order {OrderId} as completed, but the status update did not affect any rows.",
+                userId, dto.Id);
+
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.ServerError,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.CompletionFailed",
+                    "Failed to confirm order"));
+        }
+
+        _logger.LogInformation(
+            "User {UserId} confirmed order {OrderId} as completed.",
+            userId, dto.Id);
+
+        return ApplicationResultDto<Guid>.Success(dto.Id, ResultStatus.SuccessOk);
+    }
+    
+    public async Task<ApplicationResultDto<List<EmployeeActiveOrderDto>>> GetActiveOrdersForEmployee(
+    CancellationToken ct)
+    {
+        var orders = await _orderRepository.GetPaidOrdersAsync(ct);
+
+        _logger.LogInformation("Retrieved {OrdersCount} paid orders for employee processing.", orders.Count);
+
+        if (orders.Count == 0)
+            return ApplicationResultDto<List<EmployeeActiveOrderDto>>.SuccessNoContent();
+
+        var response = orders
+            .Select(x => x.ToEmployeeActiveOrderDto())
+            .ToList();
+
+        return ApplicationResultDto<List<EmployeeActiveOrderDto>>
+            .Success(response, ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> StartDelivery(
+        IdDto dto, CancellationToken ct)
+    {
+        var order = await _orderRepository.GetByIdAsync(dto.Id, ct);
+
+        if (order is null)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.NotFound",
+                    "Order was not found."));
+        }
+
+        if (order.Status != OrderStatus.Paid)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.InvalidStatus",
+                    "Only orders with Paid status can be moved to delivery."));
+        }
+
+        var isUpdated = await _orderRepository.StartDeliveryAsync(dto.Id, ct);
+
+        if (!isUpdated)
+        {
+            _logger.LogWarning(
+                "Order {OrderId} could not be moved to InDelivery because its status changed before update.",
+                dto.Id);
+
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.StartDeliveryConflict",
+                    "Order status was changed before delivery processing was started."));
+        }
+
+        _logger.LogInformation("Order {OrderId} moved to InDelivery.", dto.Id);
+
+        return ApplicationResultDto<Guid>.Success(dto.Id, ResultStatus.SuccessOk);
+    }
+
+    private static UserOrderListDto ToUserOrderListDto(Order order)
+    {
+        return new UserOrderListDto(
+            Id: order.Id,
+            Status: order.Status,
+            CreationTime: order.CreationTime,
+            EstimatedDeliveryDateUtc: order.DeliveryInfoSnapshot.EstimatedDeliveryDateUtc,
+            FinalPrice: order.FinalPrice,
+            Currency: order.PaymentSnapshot.Currency);
+    }
+    
+    public async Task<ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>> GetAllOrdersForAdmin(
+    AdminOrdersQueryDto dto, CancellationToken ct)
+    {
+        if (dto.PageNumber < 1)
+        {
+            return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(
+                    "Orders.PageNumber.Invalid",
+                    "Page number must be greater than zero."));
+        }
+        
+        if (dto.PageSize is < 1 or > 250)
+        {
+            return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(
+                    "Orders.PageSize.Invalid",
+                    "Page size must be between 1 and 250."));
+        }
+        
+        if (dto is { CreatedFromUtc: not null, CreatedToUtc: not null } && dto.CreatedFromUtc > dto.CreatedToUtc)
+        {
+            return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(
+                    "Orders.CreatedRange.Invalid",
+                    "CreatedFromUtc cannot be later than CreatedToUtc."));
+        }
+
+        if (!Enum.IsDefined(typeof(OrderSortDirection), dto.SortDirection))
+        {
+            return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(
+                    "Orders.SortDirection.Invalid",
+                    "Order sort direction is invalid."));
+        }
+
+        if (dto.Status.HasValue && !Enum.IsDefined(typeof(OrderStatus), dto.Status.Value))
+        {
+            return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>.Failure(
+                ResultStatus.ValidationError,
+                ErrorResponseHelper.ToDictionary(
+                    "Orders.Status.Invalid",
+                    "Order status is invalid."));
+        }
+
+        var (orders, totalCount) = await _orderRepository.GetAllForAdminAsync(
+            dto.Status,
+            dto.CreatedFromUtc,
+            dto.CreatedToUtc,
+            dto.SortDirection,
+            dto.PageNumber,
+            dto.PageSize,
+            ct);
+
+        var response = new PagedResponseDto<AdminOrderListDto>(
+            Items: orders.Select(x => x.ToAdminOrderListDto()).ToList(),
+            TotalCount: totalCount,
+            PageNumber: dto.PageNumber,
+            PageSize: dto.PageSize);
+
+        _logger.LogInformation(
+            "Retrieved {OrdersCount} orders for admin. Total count: {TotalCount}.",
+            orders.Count,
+            totalCount);
+
+        return ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>
+            .Success(response, ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<AdminOrderDetailsDto>> GetOrderForAdmin(
+        IdDto dto, CancellationToken ct)
+    {
+        var order = await _orderRepository.GetByIdAsync(dto.Id, ct);
+
+        if (order is null)
+        {
+            return ApplicationResultDto<AdminOrderDetailsDto>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.NotFound",
+                    "Order was not found."));
+        }
+
+        _logger.LogInformation("Retrieved order {OrderId} for admin.", dto.Id);
+
+        return ApplicationResultDto<AdminOrderDetailsDto>.Success(
+            order.ToAdminOrderDetailsDto(),
+            ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<Guid>> CancelOrderByAdmin(
+        IdDto dto, CancellationToken ct)
+    {
+        var order = await _orderRepository.GetByIdAsync(dto.Id, ct);
+
+        if (order is null)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.NotFound,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.NotFound",
+                    "Order was not found."));
+        }
+
+        var canBeCancelled = order.Status is OrderStatus.Validation
+            or OrderStatus.Paid
+            or OrderStatus.DeliveryConfirmationPending;
+
+        if (!canBeCancelled)
+        {
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.InvalidStatus",
+                    "Only Validation, Paid, or DeliveryConfirmationPending orders can be cancelled."));
+        }
+
+        var isCancelled = await _orderRepository.CancelByAdminAsync(dto.Id, ct);
+
+        if (!isCancelled)
+        {
+            _logger.LogWarning(
+                "Order {OrderId} could not be cancelled because its status changed before update.",
+                dto.Id);
+
+            return ApplicationResultDto<Guid>.Failure(
+                ResultStatus.Conflict,
+                ErrorResponseHelper.ToDictionary(
+                    "Order.CancelConflict",
+                    "Order status was changed before cancellation was processed."));
+        }
+
+        _logger.LogInformation("Order {OrderId} was cancelled by admin.", dto.Id);
+
+        return ApplicationResultDto<Guid>.Success(dto.Id, ResultStatus.SuccessOk);
+    }
+
+    public async Task<ApplicationResultDto<int>> CompleteExpiredInDeliveryOrders(
+        CancellationToken ct)
+    {
+        var completedOrdersCount = await _orderRepository
+            .CompleteExpiredInDeliveryOrdersAsync(ct);
+
+        _logger.LogInformation(
+            "Completed {CompletedOrdersCount} expired InDelivery orders.",
+            completedOrdersCount);
+
+        return ApplicationResultDto<int>
+            .Success(completedOrdersCount, ResultStatus.SuccessOk);
     }
     
 }
