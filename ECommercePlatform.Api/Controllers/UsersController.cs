@@ -80,8 +80,10 @@ public class UsersController : ControllerBase
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddHours(4)
             });
+
+        var response = ApplicationResultDto<Guid>.SuccessNoContent();
         
-        return ApiResultMapper.ToActionResult(this,result);   
+        return ApiResultMapper.ToActionResult(this,response);   
     } 
     
     [HttpPost("signup")]
