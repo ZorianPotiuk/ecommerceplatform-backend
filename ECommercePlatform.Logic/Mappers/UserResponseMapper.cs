@@ -14,7 +14,7 @@ public static class UserResponseMapper
             Name = user.Name,
             Surname = user.Surname,
             Email = user.Email,
-            Role = user.UserRole.ToString(),
+            Role = (int)user.UserRole ,
             IsActive = user.IsActive,
             PhoneNumber = user.UserPhoneNumber.Value,
             DeliveryAddress = user.DeliveryAddress?.ToDto()

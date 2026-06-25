@@ -6,7 +6,7 @@ public sealed record UserResponseDto
     public string Name { get; init; }
     public string Surname { get; init; }
     public string Email { get; init; }
-    public string Role { get; init; }
+    public int Role { get; init; }
     public bool IsActive { get; init; }
     public string PhoneNumber { get; init; }
     public UserAddressResponseDto? DeliveryAddress { get; init; }
