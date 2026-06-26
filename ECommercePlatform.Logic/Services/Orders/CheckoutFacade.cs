@@ -256,10 +256,12 @@ internal sealed class CheckoutFacade : ICheckoutFacade
         }
         
         // response 
+        
         var checkoutResponse = new CreateCheckoutResponseDto
         {
            PaymentUrl = paymentResponse.PaymentUrl,
            FinalPrice = finalPrice,
+           DeliveryPrice = deliveryResponse.Value.DeliveryPrice,
            Currency = Currency
         };
         
