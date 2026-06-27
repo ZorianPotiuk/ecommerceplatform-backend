@@ -39,6 +39,17 @@ public class UsersController : ControllerBase
         return ApiResultMapper.ToActionResult(this,result);
     }
     
+    [HttpGet("u/me")]
+    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    public async Task<IActionResult> GetMe(CancellationToken ct)
+    {
+        var userId = HttpContext.GetUserId();
+        
+        var result = await _userService.GetMyProfile(userId, ct);
+
+        return ApiResultMapper.ToActionResult(this,result);
+    }
+    
     [HttpPost("a/filtered")]
     [Authorize(Policy = AppPolicy.AdminPolicy)]
     public async Task<IActionResult> GetWithFilters([FromBody] UsersFiltersDto request,CancellationToken ct)

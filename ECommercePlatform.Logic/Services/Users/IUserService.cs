@@ -15,4 +15,5 @@ public interface IUserService
     Task<ApplicationResultDto<Guid>> UpdateCurrentUserPassword(PasswordChangeDto dto,CancellationToken ct);
     Task<ApplicationResultDto<List<UserResponseDto>>> GetUsersWithFilters(UsersFiltersDto request, CancellationToken ct);
     Task<ApplicationResultDto<Guid>> UpdateUser(UserUpdateDto userUpdateDto, CancellationToken ct);
+    Task<ApplicationResultDto<UserResponseDto>> GetMyProfile(Guid userId, CancellationToken ct);
 }

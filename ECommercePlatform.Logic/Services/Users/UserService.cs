@@ -207,6 +207,21 @@ public class UserService : IUserService
         return ApplicationResultDto<Guid>.Success(userToUpdateResult.Value.Id, ResultStatus.SuccessOk);
     }
 
+    public async Task<ApplicationResultDto<UserResponseDto>> GetMyProfile(Guid userId, CancellationToken ct)
+    {
+        var user = await _userRepository.GetByIdAsync(userId, ct);
+        
+        if (user is null)
+            return ApplicationResultDto<UserResponseDto>
+                .Failure(ResultStatus.NotFound,
+                    ErrorResponseHelper.ToDictionary("UserUpdate.User.Null", "not fount user with this id."));
+
+        var response = user.ToDto();
+        
+        return ApplicationResultDto<UserResponseDto>.Success(response, ResultStatus.SuccessOk);
+
+    }
+
     private static ErrorList ValidateFilters(UsersFiltersDto filtersDto)
     {
         var errors = new ErrorList();
