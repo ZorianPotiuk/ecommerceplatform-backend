@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using ECommercePlatform.Api.Mappings;
 using ECommercePlatform.Api.Requests;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 
 namespace ECommercePlatform.Api.Controllers;
 
@@ -15,10 +16,12 @@ namespace ECommercePlatform.Api.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;
+    private readonly AuthCookieOptions _authCookieOptions;
 
-    public UsersController(IUserService userService)
+    public UsersController(IUserService userService, IOptions<AuthCookieOptions> authCookieOptions)
     {
         _userService = userService;
+        _authCookieOptions = authCookieOptions.Value;
     }
 
     [HttpPost("a")]
@@ -85,14 +88,10 @@ public class UsersController : ControllerBase
         
         if (result.IsSuccess)
         {
-            Response.Cookies.Append("Nice-cookies", result.Value!, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.None,
-                Path = "/",
-                Expires = DateTimeOffset.UtcNow.AddHours(4)
-            });
+            Response.Cookies.Append(
+                "Nice-cookies",
+                result.Value!,
+                CreateAuthCookieOptions(includeExpiration: true));
         }
 
         var response = result.IsSuccess 
@@ -161,14 +160,26 @@ public class UsersController : ControllerBase
     [Authorize]
     public IActionResult Logout()
     {
-        Response.Cookies.Delete("Nice-cookies", new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.None,
-            Path = "/"
-        });
+        Response.Cookies.Delete(
+            "Nice-cookies",
+            CreateAuthCookieOptions(includeExpiration: false));
         
         return NoContent();
+    }
+    
+    private CookieOptions CreateAuthCookieOptions(bool includeExpiration)
+    {
+        var options = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = _authCookieOptions.Secure,
+            SameSite = _authCookieOptions.SameSite,
+            Path = "/"
+        };
+
+        if (includeExpiration)
+            options.Expires = DateTimeOffset.UtcNow.AddHours(_authCookieOptions.ExpireHours);
+
+        return options;
     }
 }

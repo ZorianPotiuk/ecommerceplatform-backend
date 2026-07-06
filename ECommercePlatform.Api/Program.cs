@@ -1,3 +1,5 @@
+using ECommercePlatform.Api.Auth;
+using ECommercePlatform.Api.Bootstrap;
 using ECommercePlatform.Api.Extensions;
 using ECommercePlatform.Api.Middleware;
 using ECommercePlatform.Core.Interfaces;
@@ -68,6 +70,9 @@ builder.Services.AddScoped<IFailedOrderFinalizationsRepository, FailedOrderFinal
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
 
+builder.Services.Configure<AuthCookieOptions>(
+    builder.Configuration.GetSection(AuthCookieOptions.SectionName));
+
 builder.Services.AddApiAuthentication(builder.Configuration);
 
 builder.Services.AddHostedService<ProductReservationCleanupBackgroundService>();
@@ -76,7 +81,15 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.ApplicationInjection();
 
+builder.Services.AddScoped<DemoDataSeeder>();
+
 var app = builder.Build();
+
+if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
+    await app.ApplyDatabaseMigrationsAsync();
+
+if (builder.Configuration.GetValue<bool>("SeedDemoDataOnStartup"))
+    await app.SeedDemoDataAsync();
 
 if (app.Environment.IsDevelopment())
 {
@@ -89,13 +102,17 @@ app.UseStaticFiles();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
-app.UseHttpsRedirection();
+if (builder.Configuration.GetValue<bool>("UseHttpsRedirection"))
+    app.UseHttpsRedirection();
 
 app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
+    .AllowAnonymous();
 
 app.MapControllers();
 
