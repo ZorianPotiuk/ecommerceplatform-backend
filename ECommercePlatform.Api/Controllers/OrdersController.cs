@@ -166,7 +166,9 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> StartDelivery(
         [FromRoute] IdDto dto, CancellationToken ct)
     {
-        var response = await _orderService.StartDelivery(dto, ct);
+        var userId = HttpContext.GetUserId();
+        
+        var response = await _orderService.StartDelivery(userId,dto, ct);
 
         return ApiResultMapper.ToActionResult(this, response);
     }

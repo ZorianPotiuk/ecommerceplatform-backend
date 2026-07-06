@@ -30,7 +30,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id,CancellationToken ct)
     {
         var result = await _productService.GetById(id, ct);

@@ -99,7 +99,7 @@ public class Product
         if (name.Length > MaxProductNameLength)
             errors.Add(new Error(Code: "product.name.too_long", Message: $"Product name length can't exceed {MaxProductNameLength} characters", Field: nameof(name)));
 
-        const string pattern = @"^[a-zA-Z0-9._-]+$";
+        const string pattern = @"^[a-zA-Z0-9._ -]+$";
 
         if (!Regex.IsMatch(name, pattern))
             errors.Add(new Error(Code: "product.name.invalid_format", Message: "Product name can include only A-Z a-z letters, 0-9 numbers and '.' '_' '-' symbols", Field: nameof(name)));

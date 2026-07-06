@@ -336,8 +336,7 @@ public sealed class OrderService : IOrderService
             .Success(response, ResultStatus.SuccessOk);
     }
 
-    public async Task<ApplicationResultDto<Guid>> StartDelivery(
-        IdDto dto, CancellationToken ct)
+    public async Task<ApplicationResultDto<Guid>> StartDelivery(Guid userId, IdDto dto, CancellationToken ct)
     {
         var order = await _orderRepository.GetByIdAsync(dto.Id, ct);
 
@@ -374,7 +373,7 @@ public sealed class OrderService : IOrderService
                     "Order status was changed before delivery processing was started."));
         }
 
-        _logger.LogInformation("Order {OrderId} moved to InDelivery.", dto.Id);
+        _logger.LogInformation("Order {OrderId} moved to InDelivery by user {UserId}", dto.Id, userId);
 
         return ApplicationResultDto<Guid>.Success(dto.Id, ResultStatus.SuccessOk);
     }

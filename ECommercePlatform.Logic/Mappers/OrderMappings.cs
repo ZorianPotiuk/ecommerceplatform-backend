@@ -24,6 +24,7 @@ public static class OrderMappings
             ItemsSnapshots: order.ItemsSnapshots,
             CreationTime: order.CreationTime,
             FinalPrice: order.FinalPrice,
+            Currency:order.PaymentSnapshot.Currency,
             Status: order.Status,
             DeliveryInfoSnapshot: order.DeliveryInfoSnapshot);
     }

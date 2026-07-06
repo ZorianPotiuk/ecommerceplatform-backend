@@ -21,7 +21,7 @@ public class BooksController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = AppPolicy.ActiveUserPolicy)]
+    [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var result = await _bookService.GetById(id, ct);

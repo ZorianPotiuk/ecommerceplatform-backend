@@ -9,5 +9,6 @@ public sealed record EmployeeActiveOrderDto(
     IReadOnlyCollection<ItemSnapshot> ItemsSnapshots,
     DateTime CreationTime,
     decimal FinalPrice,
+    string Currency,
     OrderStatus Status,
     DeliveryInfoSnapshot DeliveryInfoSnapshot);

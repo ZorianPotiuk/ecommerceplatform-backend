@@ -39,8 +39,7 @@ public interface IOrderService
     Task<ApplicationResultDto<List<EmployeeActiveOrderDto>>> GetActiveOrdersForEmployee(
         CancellationToken ct);
 
-    Task<ApplicationResultDto<Guid>> StartDelivery(
-        IdDto dto, CancellationToken ct);
+    Task<ApplicationResultDto<Guid>> StartDelivery( Guid userId , IdDto dto, CancellationToken ct);
     
     Task<ApplicationResultDto<PagedResponseDto<AdminOrderListDto>>> GetAllOrdersForAdmin(
         AdminOrdersQueryDto dto, CancellationToken ct);

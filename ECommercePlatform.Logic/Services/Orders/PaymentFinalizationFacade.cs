@@ -226,11 +226,13 @@ internal sealed class PaymentFinalizationFacade : IPaymentFinalizationFacade
                 Exception = exception?.ToString(),
                 OccurredAtUtc = DateTime.UtcNow
             });
+            
+            using var fallbackCts = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
             await _failedOrderFinalizationsRepository.AddAsync(
                 pendingOrderJson,
                 failureDetailsJson,
-                ct);
+                fallbackCts.Token);
         }
         catch (Exception ex)
         {

@@ -83,14 +83,17 @@ public class UsersController : ControllerBase
     {
         var result = await _userService.SignIn(request,ct);
         
-        if(result.IsSuccess)
+        if (result.IsSuccess)
+        {
             Response.Cookies.Append("Nice-cookies", result.Value!, new CookieOptions
             {
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.Strict,
+                SameSite = SameSiteMode.None,
+                Path = "/",
                 Expires = DateTimeOffset.UtcNow.AddHours(4)
             });
+        }
 
         var response = result.IsSuccess 
             ? ApplicationResultDto<string>.SuccessNoContent()
@@ -158,7 +161,14 @@ public class UsersController : ControllerBase
     [Authorize]
     public IActionResult Logout()
     {
-        Response.Cookies.Delete("Nice-cookies");
+        Response.Cookies.Delete("Nice-cookies", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Path = "/"
+        });
+        
         return NoContent();
     }
 }

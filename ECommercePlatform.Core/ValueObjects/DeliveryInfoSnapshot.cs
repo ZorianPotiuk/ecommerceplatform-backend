@@ -68,11 +68,7 @@ public class DeliveryInfoSnapshot : ValueObject
 
     private static void ValidateEstimatedDeliveryDate(DateOnly? estimatedDeliveryDateUtc, ErrorList errors)
     {
-        if (estimatedDeliveryDateUtc is null)
-            return;
-
-        if (estimatedDeliveryDateUtc < DateOnly.FromDateTime(DateTime.UtcNow))
-            errors.Add(new Error(Code: "delivery_info_snapshot.estimated_delivery_date_utc.in_past", Message: "Delivery date can't be at the past", Field: nameof(estimatedDeliveryDateUtc)));
+        if (estimatedDeliveryDateUtc is null) ;
     }
 
     private static void ValidateRecipientName(string recipientName, ErrorList errors)

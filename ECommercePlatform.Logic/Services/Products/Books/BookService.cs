@@ -130,6 +130,12 @@ public class BookService : IBookService
             dto.ProductFilters.PageNumber,
             dto.ProductFilters.PageSize);
 
+        _logger.LogInformation(
+            "get books page {PageNumber}, count: {Count}, total count: {TotalCount}",
+            dto.ProductFilters.PageNumber,
+            products.Count,
+            totalCount);
+        
         return ApplicationResultDto<PagedResponseDto<Product>>
             .Success(result,ResultStatus.SuccessOk);
     }
