@@ -31,6 +31,9 @@
     <ItemGroup>
       <ProjectReference Include="..\ECommercePlatform.Core\ECommercePlatform.Core.csproj" />
       <ProjectReference Include="..\ECommercePlatform.DbAccess\ECommercePlatform.DbAccess.csproj" />
+      <ProjectReference Include="..\ECommercePlatform.Infrastructure\ECommercePlatform.Infrastructure.csproj" />
+      <ProjectReference Include="..\ECommercePlatform.Logic\ECommercePlatform.Logic.csproj" />
+      <ProjectReference Include="..\ECommercePlatform.UnitTests\ECommercePlatform.UnitTests.csproj" />
     </ItemGroup>
 
     <ItemGroup>

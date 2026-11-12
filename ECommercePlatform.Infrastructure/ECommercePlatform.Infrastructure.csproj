@@ -11,12 +11,12 @@
     <PackageReference Include="CSharpFunctionalExtensions" Version="3.7.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.9" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="4.0.0" />
+	<PackageReference Include="SkiaSharp" Version="4.155.0" />
+	<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.155.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ECommercePlatform.Core\ECommercePlatform.Core.csproj" />
-    <ProjectReference Include="..\ECommercePlatform.Logic\ECommercePlatform.Logic.csproj" />
   </ItemGroup>
 
 </Project>

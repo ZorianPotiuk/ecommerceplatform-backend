@@ -1,7 +1,6 @@
 ﻿using ECommercePlatform.Core.Interfaces;
 using Microsoft.AspNetCore.Hosting;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace ECommercePlatform.Infrastructure.Services.Images;
 
@@ -33,19 +32,11 @@ public class ProductImageStorageService : IProductImageStorageService
         Directory.CreateDirectory(uploadsRoot);
 
         var generatedFileName = $"{Guid.NewGuid()}{extension}";
-        
-        var fullPath = Path.Combine(uploadsRoot, generatedFileName);
-        
-        using var image = await Image.LoadAsync(fileStream, ct);
-        
-        image.Mutate(x => x.Resize(new ResizeOptions
-        {
-            Size = new Size(500, 500), 
-            Mode = ResizeMode.Max
-        }));
 
-        await image.SaveAsync(fullPath, ct);
-        
+        var fullPath = Path.Combine(uploadsRoot, generatedFileName);
+
+        await ResizeAndSaveAsync(fileStream, fullPath, extension, ct);
+
         return $"/images/products/{generatedFileName}";
     }
 
@@ -61,5 +52,39 @@ public class ProductImageStorageService : IProductImageStorageService
         if (File.Exists(fullPath)) File.Delete(fullPath);
 
         return Task.CompletedTask;
+    }
+
+    private static async Task ResizeAndSaveAsync(Stream fileStream, string fullPath, string extension, CancellationToken ct)
+    {
+        using var image = SKBitmap.Decode(fileStream)
+            ?? throw new InvalidDataException("Invalid image data.");
+
+        const int maxSize = 500;
+
+        var scale = Math.Min(1d, (double)maxSize / Math.Max(image.Width, image.Height));
+        var width = Math.Max(1, (int)Math.Round(image.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(image.Height * scale));
+
+        using var resized = new SKBitmap(width, height);
+
+        using (var canvas = new SKCanvas(resized))
+        {
+            canvas.Clear(SKColors.White);
+            canvas.DrawBitmap(image, new SKRect(0, 0, width, height),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+        }
+
+        var format = extension switch
+        {
+            ".jpg" or ".jpeg" => SKEncodedImageFormat.Jpeg,
+            ".png" => SKEncodedImageFormat.Png,
+            ".webp" => SKEncodedImageFormat.Webp,
+            _ => throw new InvalidOperationException("Unsupported image extension.")
+        };
+
+        using var encoded = resized.Encode(format, 90)
+            ?? throw new InvalidOperationException("Failed to encode image.");
+
+        await File.WriteAllBytesAsync(fullPath, encoded.ToArray(), ct);
     }
 }

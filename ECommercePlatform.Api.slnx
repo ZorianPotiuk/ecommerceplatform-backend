@@ -1,8 +1,11 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="ECommercePlatform.IntegrationTests/ECommercePlatform.IntegrationTests.csproj" />
+    <Project Path="ECommercePlatform.UnitTests/ECommercePlatform.UnitTests.csproj" Id="2a8214dd-7e58-4caa-bc61-75b570fe1322" />
+  </Folder>
   <Project Path="ECommercePlatform.Api/ECommercePlatform.Api.csproj" />
   <Project Path="ECommercePlatform.Core/ECommercePlatform.Core.csproj" />
   <Project Path="ECommercePlatform.DbAccess/ECommercePlatform.DbAccess.csproj" />
   <Project Path="ECommercePlatform.Infrastructure/ECommercePlatform.Infrastructure.csproj" Id="d90cf3da-4a7d-42fc-ae7c-59a84762917a" />
-  <Project Path="ECommercePlatform.IntegrationTests/ECommercePlatform.IntegrationTests.csproj" />
   <Project Path="ECommercePlatform.Logic/ECommercePlatform.Logic.csproj" />
 </Solution>

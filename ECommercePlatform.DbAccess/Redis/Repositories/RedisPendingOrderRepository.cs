@@ -56,7 +56,7 @@ public sealed class RedisPendingOrderRepository : IPendingOrderRepository
 
         var batch = _database.CreateBatch();
 
-        var orderSetTask = batch.StringSetAsync(orderKey, json, PendingOrderTtl);
+        var orderSetTask = batch.StringSetAsync(orderKey, json, PendingOrderTtl);// set json mb
         var tokenSetTask = batch.StringSetAsync(tokenKey, pendingOrder.UserId.ToString(), PendingOrderTtl);
 
         batch.Execute();

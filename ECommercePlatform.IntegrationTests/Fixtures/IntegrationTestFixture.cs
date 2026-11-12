@@ -25,7 +25,11 @@ public sealed class IntegrationTestFixture
         services.AddScoped<IProductRepository, ProductRepository>();
         
         services.AddScoped<IUserRepository, UserRepository>();
-        
+
+        services.AddScoped<IOrderRepository, OrderRepository>();
+
+        services.AddScoped<IProductReservationRepository, ProductReservationRepository>();
+
         services.AddLogging(builder =>
         {
             builder.AddConsole();
