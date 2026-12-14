@@ -83,7 +83,11 @@ builder.Services.ApplicationInjection();
 
 builder.Services.AddScoped<DemoDataSeeder>();
 
+builder.Services.AddReverseProxy(builder.Configuration);
+
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
     await app.ApplyDatabaseMigrationsAsync();
